@@ -143,11 +143,16 @@ impl Backend for TestBackend {
     }
 
     fn clear_region(&mut self, clear_type: ratatui::backend::ClearType) -> io::Result<()> {
+        if let ClearType::All = clear_type {
+            // Before taking the lock: `clear` takes it too.
+            return self.clear();
+        }
+
         let buffer = self.buffer.clone();
         let mut buffer = buffer.lock().unwrap();
 
         match clear_type {
-            ClearType::All => self.clear()?,
+            ClearType::All => unreachable!("cleared above"),
             ClearType::AfterCursor => {
                 let index = buffer.index_of(self.pos.0, self.pos.1) + 1;
                 for cell in &mut buffer.content[index..] {

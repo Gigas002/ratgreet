@@ -1,2 +1,0 @@
-/// Menus.
-pub mod menu;

@@ -100,7 +100,7 @@ fn load_layered_ui_width() {
 #[test]
 fn time_formats_are_validated() {
     for format in [
-        crate::ui::strings::DATE_FORMAT,
+        crate::strings::DATE_FORMAT,
         "%c",
         "%a %b %_d %Y",
         "%H:%M:%S",

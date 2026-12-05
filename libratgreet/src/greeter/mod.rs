@@ -1,5 +1,3 @@
-mod align;
-
 use std::{
     error::Error,
     fmt::{self, Display},
@@ -24,8 +22,6 @@ use crate::{
         sessions::{Session, SessionSource, SessionType},
     },
 };
-
-pub use align::GreetAlign;
 
 /// How a login ended.
 #[derive(Debug, Copy, Clone)]
@@ -66,30 +62,6 @@ pub enum Mode {
     Processing,
 }
 
-/// How password prompts are shown while the user types.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SecretDisplay {
-    /// Do not render the typed characters.
-    Hidden,
-    /// Show the password as entered.
-    Plain,
-    /// Replace each character with a single mask character.
-    Masked(char),
-}
-
-impl Default for SecretDisplay {
-    fn default() -> Self {
-        Self::Masked('*')
-    }
-}
-
-impl SecretDisplay {
-    /// Whether typed characters show at all.
-    pub fn shows_input(&self) -> bool {
-        !matches!(self, SecretDisplay::Hidden)
-    }
-}
-
 /// The greeter's state: the connection to greetd, the login under way, the menus and
 /// the settings that steer them. Keys change it ([`crate::keyboard::handle`]), as do
 /// greetd's answers ([`crate::ipc::Ipc::handle`]).
@@ -100,17 +72,6 @@ pub struct Greeter {
     pub logfile: String,
     /// Keeps the log writer alive.
     pub logger: Option<WorkerGuard>,
-
-    /// The panels' width, in cells.
-    pub width: u16,
-    /// Cells between the screen's edge and the bars.
-    pub window_padding: u16,
-    /// Cells between a panel's border and its content.
-    pub container_padding: u16,
-    /// Rows between the user name and the prompt.
-    pub prompt_padding: u16,
-    /// How the greeting is aligned.
-    pub greet_align: GreetAlign,
 
     /// greetd's socket.
     pub socket: String,
@@ -149,13 +110,7 @@ pub struct Greeter {
 
     /// Whether the answer is secret.
     pub asking_for_secret: bool,
-    /// How secret answers show.
-    pub secret_display: SecretDisplay,
 
-    /// Whether the time line shows.
-    pub time: bool,
-    /// The time line's `strftime` format, else the default.
-    pub time_format: Option<String>,
     /// The greeting above the prompts.
     pub greeting: Option<String>,
     /// A message under the panel (greetd's error, a failed login).
@@ -187,11 +142,6 @@ impl Default for Greeter {
             debug: false,
             logfile: String::new(),
             logger: None,
-            width: 80,
-            window_padding: 0,
-            container_padding: 2,
-            prompt_padding: 1,
-            greet_align: GreetAlign::default(),
             socket: String::new(),
             stream: None,
             events: None,
@@ -208,9 +158,6 @@ impl Default for Greeter {
             username: MaskedString::default(),
             prompt: None,
             asking_for_secret: false,
-            secret_display: SecretDisplay::default(),
-            time: false,
-            time_format: None,
             greeting: None,
             message: None,
             powers: Menu::default(),
@@ -285,31 +232,6 @@ impl Greeter {
     /// When not connected.
     pub async fn stream(&self) -> RwLockWriteGuard<'_, UnixStream> {
         self.stream.as_ref().unwrap().write().await
-    }
-
-    /// The panels' width.
-    pub fn width(&self) -> u16 {
-        self.width
-    }
-
-    /// Cells between the screen's edge and the bars.
-    pub fn window_padding(&self) -> u16 {
-        self.window_padding
-    }
-
-    /// Cells between a panel's border and its content.
-    pub fn container_padding(&self) -> u16 {
-        self.container_padding
-    }
-
-    /// Rows between the user name and the prompt.
-    pub fn prompt_padding(&self) -> u16 {
-        self.prompt_padding
-    }
-
-    /// How the greeting is aligned.
-    pub fn greet_align(&self) -> GreetAlign {
-        self.greet_align
     }
 
     /// Shows `prompt`, with a space after it.

@@ -6,7 +6,7 @@ publish = false
 
 [dev-dependencies]
 libratgreet = { path = "../libratgreet" }
-ratgreet = { path = "../ratgreet", features = ["test-harness"] }
+ratgreet = { path = "../ratgreet" }
 greetd-stub = "0.3"
 tempfile.workspace = true
 unicode-width = "0.2"

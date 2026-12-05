@@ -67,7 +67,7 @@ sessions, power, processing).
 - [x] 1.2 Workspace lints; public items documented; libratgreet's `Key` and `Clock`; the
       key reader moves to the binary; libratgreet without ratatui.
 - [x] 1.3 `ratgreet-tui-ui`: tokens, atoms, molecules; `theme/` builds a `Palette`.
-- [ ] 1.4 Layout leaves `Greeter`; the loop with its ports, `screens/greeter` as options +
+- [x] 1.4 Layout leaves `Greeter`; the loop with its ports, `screens/greeter` as options +
       view model + view, `widgets/`; `ui/`'s drawing code removed; `test-harness` removed.
       Done when the 297 sessions are identical.
 - [ ] 1.5 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
@@ -81,3 +81,8 @@ sessions, power, processing).
   is gone.
 - 1.3: the old drawing code draws with the `Palette`, the atoms and the panel; the 297
   sessions are identical. `color/` moved into the design system with its tests.
+- 1.4: the screen draws from a view model; the loop takes an inbox, the terminal, a
+  `Clock` and a `Console` (caps lock, the terminal's modes). The 297 sessions are
+  identical; the 14 end-to-end tests run the real loop. They hung at first: the loop now
+  clears the terminal in tests too, and the test backend's `clear_region(All)` took its
+  buffer's lock twice; fixed in the test backend.

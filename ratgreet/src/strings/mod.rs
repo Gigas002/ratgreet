@@ -1,7 +1,12 @@
 //! English UI strings (formerly Fluent locales).
 
+#[cfg(test)]
+mod tests;
+
+/// The time line's default `strftime` format.
 pub const DATE_FORMAT: &str = "%a, %d %h %Y - %H:%M";
 
+/// The text for `id`; an unknown id is its own text.
 pub fn get(id: &str) -> String {
     match id {
         "title_command" => "Change session command".into(),
@@ -28,6 +33,7 @@ pub fn get(id: &str) -> String {
     }
 }
 
+/// The login panel's title.
 pub fn title_authenticate(hostname: &str) -> String {
     format!("Authenticate into {hostname}")
 }

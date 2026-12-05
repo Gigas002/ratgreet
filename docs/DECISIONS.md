@@ -87,3 +87,14 @@ others foregrounds. The theme file's names stay as they are. **Why**: the look's
 belong to the design system (§4.1), the file format to the binary. **Alternatives**:
 parsing the theme in the design system (it would know the file format).
 
+### The loop's ports
+
+**Decision**: `ui::run` takes an inbox of events (the key reader and greetd's handler
+send to it), the ratatui terminal, a `Clock` for the time line and a `Console` for caps
+lock and the terminal's modes (leaving the alternate screen and raw mode, clearing it
+after a login). The screen's look is `Options`, resolved once from the settings; the view
+model is built from the `Greeter`, the options, the time and caps lock. **Why**: with
+these the end-to-end tests run the same loop as the binary, and the `test-harness`
+feature, which switched production code off and once shipped in a release build, goes.
+**Alternatives**: a `Events` struct owning the reader (the tests could not replace it
+without a feature); reading caps lock inside the view (the view would do IO).

@@ -20,12 +20,35 @@ use tokio::{
     task::{JoinError, JoinHandle},
 };
 
-use libratgreet::{event::Event, greeter::Greeter, model::sessions::SessionSource};
-use ratgreet::{
-    app::{self, init_greeter},
-    settings::{CliOverrides, Settings},
-    ui::input::Events,
+use libratgreet::{
+    clock::SystemClock, event::Event, greeter::Greeter, model::sessions::SessionSource,
 };
+use ratatui::Terminal;
+use ratgreet::{
+    app::init_greeter,
+    screens::greeter::Options,
+    settings::{CliOverrides, Settings},
+    ui::{self, Console, Ports},
+};
+
+/// A console with caps lock off whose modes change nothing.
+struct FakeConsole;
+
+impl Console for FakeConsole {
+    fn caps_lock(&self) -> bool {
+        false
+    }
+
+    fn clear_screen(&mut self) {}
+
+    fn leave_alternate_screen(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+
+    fn disable_raw_mode(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
 
 pub(super) use self::{
     backend::{TestBackend, output},
@@ -72,8 +95,22 @@ impl IntegrationRunner {
         let socket = NamedTempFile::new().unwrap().into_temp_path().to_path_buf();
 
         let (backend, buffer, tick) = TestBackend::new(size.0, size.1);
-        let events = Events::new().await;
-        let sender = events.sender();
+        let (sender, inbox) = tokio::sync::mpsc::channel(10);
+
+        // The key reader's redraw, every frame; the keys come from the tests.
+        tokio::task::spawn({
+            let sender = sender.clone();
+
+            async move {
+                let mut frames = tokio::time::interval(Duration::from_secs_f64(1.0 / 2.0));
+                loop {
+                    frames.tick().await;
+                    if sender.send(Event::Render).await.is_err() {
+                        return;
+                    }
+                }
+            }
+        });
 
         let server = tokio::task::spawn({
             let socket = socket.clone();
@@ -92,10 +129,12 @@ impl IntegrationRunner {
             ..CliOverrides::default()
         })
         .expect("integration config must load");
-        let theme = settings.palette.clone();
+        let palette = settings.palette.clone();
+        let options = Options::from_settings(&settings);
+        let events = sender.clone();
 
         let client = tokio::task::spawn(async move {
-            let mut greeter = init_greeter(events.sender(), &settings)
+            let mut greeter = init_greeter(events.clone(), &settings, None)
                 .await
                 .expect("greeter starts");
             greeter.session_source = SessionSource::Command("uname".to_string());
@@ -106,10 +145,18 @@ impl IntegrationRunner {
 
             greeter.logfile = "/tmp/ratgreet.log".to_string();
             greeter.socket = socket.to_str().unwrap().to_string();
-            greeter.events = Some(events.sender());
+            greeter.events = Some(events);
             greeter.connect().await.expect("greetd stub listens");
 
-            let _ = app::run(backend, greeter, theme, events).await;
+            let mut terminal = Terminal::new(backend).expect("the test terminal");
+            let clock = SystemClock;
+            let ports = Ports {
+                inbox,
+                terminal: &mut terminal,
+                clock: &clock,
+                console: &mut FakeConsole,
+            };
+            let _ = ui::run(greeter, &options, &palette, ports).await;
         });
 
         IntegrationRunner(Arc::new(RwLock::new(_IntegrationRunner {

@@ -1,241 +1,185 @@
-mod command;
-/// What the panels share.
-pub mod common;
-pub mod input;
-mod processing;
-mod prompt;
-pub(crate) mod strings;
-mod util;
+//! The greeter's loop: [`run`] waits on its inbox of events (keys, redraws, power
+//! commands, the exit) and draws on a ratatui terminal, reading the time from a [`Clock`]
+//! and caps lock and the terminal's modes from a [`Console`]. All are given to it, so the
+//! tests run the real loop on a test terminal with fakes. [`input`] is the real terminal's
+//! key reader.
 
-use std::{
-    borrow::Cow,
-    error::Error,
-    io::{self, Write},
-    sync::Arc,
-};
+use std::{error::Error, io, sync::Arc};
 
 use libratgreet::{
-    Greeter, Mode,
-    clock::{Clock, SystemClock},
-    info::capslock_status,
-    model::sessions::SessionSource,
+    clock::Clock,
+    event::Event,
+    greeter::{AuthStatus, Greeter},
+    info::get_hostname,
+    ipc::Ipc,
+    keyboard,
+    power::PowerPostAction,
 };
-use ratatui::{
-    Terminal,
-    layout::{Alignment, Constraint, Direction, Layout},
-    text::{Line, Span},
-    widgets::Paragraph,
-};
-use tokio::sync::RwLock;
+use ratatui::{Terminal, backend::Backend};
+use ratgreet_tui_ui::tokens::palette::Palette;
+use tokio::sync::{RwLock, mpsc::Receiver};
 
-use crate::ui::util::should_hide_cursor;
+use crate::screens::greeter::{Options, view, view_model};
 
-use ratgreet_tui_ui::{
-    atoms,
-    tokens::palette::{Palette, Role},
-};
+pub mod input;
 
-pub(super) use ratatui::Frame;
+#[cfg(test)]
+mod tests;
 
-const TITLEBAR_INDEX: usize = 1;
-const STATUSBAR_INDEX: usize = 3;
-const STATUSBAR_LEFT_INDEX: usize = 1;
-const STATUSBAR_RIGHT_INDEX: usize = 2;
-
-enum Button {
-    Command,
-    Session,
-    Power,
-    Other,
+/// The terminal's state beyond what is drawn: its modes, and caps lock.
+pub trait Console: Send {
+    /// Whether caps lock is on.
+    fn caps_lock(&self) -> bool;
+    /// Clears the screen and hides the cursor, before leaving after a login.
+    fn clear_screen(&mut self);
+    /// Leaves the alternate screen.
+    ///
+    /// # Errors
+    ///
+    /// When the terminal can't be written to.
+    fn leave_alternate_screen(&mut self) -> io::Result<()>;
+    /// Leaves raw mode.
+    ///
+    /// # Errors
+    ///
+    /// When the terminal's mode can't be set.
+    fn disable_raw_mode(&mut self) -> io::Result<()>;
 }
 
-/// Draws the greeter.
+/// What the loop runs on.
+pub struct Ports<'a, B: Backend> {
+    /// The events, from the key reader, greetd's handler and the greeter itself.
+    pub inbox: Receiver<Event>,
+    /// The terminal drawn on.
+    pub terminal: &'a mut Terminal<B>,
+    /// The time, for the time line.
+    pub clock: &'a dyn Clock,
+    /// The terminal's modes and caps lock.
+    pub console: &'a mut dyn Console,
+}
+
+/// Draws `greeter` with `options` and `palette` on `terminal`, at `clock`'s time, with
+/// caps lock as `console` reports it.
 ///
 /// # Errors
 ///
 /// When the terminal can't be drawn on.
-pub async fn draw<B>(
-    greeter: Arc<RwLock<Greeter>>,
-    palette: &Palette,
+pub fn draw<B: Backend>(
     terminal: &mut Terminal<B>,
+    greeter: &Greeter,
+    options: &Options,
+    palette: &Palette,
+    clock: &dyn Clock,
+    console: &dyn Console,
+) -> Result<(), B::Error> {
+    let vm = view_model::build(
+        greeter,
+        options,
+        &clock.now(),
+        console.caps_lock(),
+        &get_hostname(),
+    );
+    terminal.draw(|f| view::draw(f, &vm, palette))?;
+    Ok(())
+}
+
+/// Runs the greeter until it exits: draws on each redraw, applies keys, sends greetd's
+/// requests on a task of its own, runs power commands.
+///
+/// # Errors
+///
+/// The exit status as an [`AuthStatus`] once the greeter is done; else a terminal's or
+/// greetd's error.
+pub async fn run<B>(
+    greeter: Greeter,
+    options: &Options,
+    palette: &Palette,
+    ports: Ports<'_, B>,
 ) -> Result<(), Box<dyn Error>>
 where
-    B: ratatui::backend::Backend,
-    <B as ratatui::backend::Backend>::Error: 'static,
+    B: Backend,
+    <B as Backend>::Error: 'static,
 {
-    let mut greeter = greeter.write().await;
-    let hide_cursor = should_hide_cursor(&greeter);
+    let Ports {
+        mut inbox,
+        terminal,
+        clock,
+        console,
+    } = ports;
 
-    // `capslock_status` shells out to an external process; do this before entering the
-    // (synchronous) `terminal.draw` closure so the `.await` cannot block the caller mid-draw.
-    let caps_lock_on = capslock_status().await;
+    tracing::info!("ratgreet started");
 
-    terminal.draw(|f| {
-        let size = f.area();
-        let chunks = Layout::default()
-            .constraints(
-                [
-                    Constraint::Length(greeter.window_padding()), // Top vertical padding
-                    Constraint::Length(1),                        // Date and time
-                    Constraint::Min(1),                           // Main area
-                    Constraint::Length(1),                        // Status line
-                    Constraint::Length(greeter.window_padding()), // Bottom vertical padding
-                ]
-                .as_ref(),
-            )
-            .split(size);
+    terminal.clear()?;
 
-        if greeter.time {
-            let time_text = Span::from(get_time(&greeter));
-            let time = Paragraph::new(time_text)
-                .alignment(Alignment::Center)
-                .style(palette.style(Role::Time));
+    let ipc = Ipc::new();
 
-            f.render_widget(time, chunks[TITLEBAR_INDEX]);
-        }
+    let greeter = Arc::new(RwLock::new(greeter));
 
-        let status_block_size_right =
-            1 + greeter.window_padding() + strings::get("status_caps").chars().count() as u16;
-        let status_block_size_left = size
-            .width
-            .saturating_sub(greeter.window_padding())
-            .saturating_sub(status_block_size_right);
+    tokio::task::spawn({
+        let greeter = greeter.clone();
+        let mut ipc = ipc.clone();
 
-        let status_chunks = Layout::default()
-            .direction(Direction::Horizontal)
-            .constraints(
-                [
-                    Constraint::Length(greeter.window_padding()),
-                    Constraint::Length(status_block_size_left),
-                    Constraint::Length(status_block_size_right),
-                    Constraint::Length(greeter.window_padding()),
-                ]
-                .as_ref(),
-            )
-            .split(chunks[STATUSBAR_INDEX]);
-
-        let session_source_label = match greeter.session_source {
-            SessionSource::Session(_) => strings::get("status_session"),
-            _ => strings::get("status_command"),
-        };
-
-        let session_source = greeter.session_source.label(&greeter).unwrap_or("-");
-
-        let status_left_text = Line::from(vec![
-            status_label(palette, "ESC"),
-            status_value(
-                &greeter,
-                palette,
-                Button::Other,
-                strings::get("action_reset"),
-            ),
-            Span::from(" "),
-            status_label(palette, format!("F{}", greeter.kb_command)),
-            status_value(
-                &greeter,
-                palette,
-                Button::Command,
-                strings::get("action_command"),
-            ),
-            Span::from(" "),
-            status_label(palette, format!("F{}", greeter.kb_sessions)),
-            status_value(
-                &greeter,
-                palette,
-                Button::Session,
-                strings::get("action_session"),
-            ),
-            Span::from(" "),
-            status_label(palette, format!("F{}", greeter.kb_power)),
-            status_value(
-                &greeter,
-                palette,
-                Button::Power,
-                strings::get("action_power"),
-            ),
-            Span::from(" "),
-            status_label(palette, session_source_label),
-            status_value(&greeter, palette, Button::Other, session_source),
-        ]);
-        let status_left = Paragraph::new(status_left_text);
-
-        f.render_widget(status_left, status_chunks[STATUSBAR_LEFT_INDEX]);
-
-        if caps_lock_on {
-            let status_right_text = status_label(palette, strings::get("status_caps"));
-            let status_right = Paragraph::new(status_right_text).alignment(Alignment::Right);
-
-            f.render_widget(status_right, status_chunks[STATUSBAR_RIGHT_INDEX]);
-        }
-
-        let cursor = match greeter.mode {
-            Mode::Command => self::command::draw(&mut greeter, palette, f).ok(),
-            Mode::Sessions => {
-                use common::menu::DrawMenu;
-                greeter.sessions.draw(&greeter, palette, f).ok()
+        async move {
+            loop {
+                if let Err(err) = ipc.handle(greeter.clone()).await {
+                    tracing::error!("greetd request failed: {err}");
+                }
             }
-            Mode::Power => {
-                use common::menu::DrawMenu;
-                greeter.powers.draw(&greeter, palette, f).ok()
-            }
-            Mode::Processing => self::processing::draw(&mut greeter, palette, f).ok(),
-            _ => self::prompt::draw(&mut greeter, palette, f).ok(),
-        };
-
-        if !hide_cursor && let Some(cursor) = cursor {
-            f.set_cursor_position((cursor.0.saturating_sub(1), cursor.1.saturating_sub(1)));
         }
-    })?;
+    });
 
-    io::stdout().flush()?;
+    loop {
+        if let Some(status) = greeter.read().await.exit {
+            tracing::info!("exiting main loop");
+
+            return Err(status.into());
+        }
+
+        match inbox.recv().await {
+            Some(Event::Render) => {
+                let greeter = greeter.read().await;
+                draw(terminal, &greeter, options, palette, clock, console)?;
+            }
+            Some(Event::Key(key)) => keyboard::handle(greeter.clone(), key, ipc.clone()).await?,
+
+            Some(Event::Exit(status)) => {
+                exit(&mut *greeter.write().await, status, console).await;
+            }
+
+            Some(Event::PowerCommand(command)) => {
+                if let PowerPostAction::ClearScreen =
+                    libratgreet::power::run(&greeter, command).await
+                {
+                    console.leave_alternate_screen()?;
+                    terminal.set_cursor_position((1, 1))?;
+                    terminal.clear()?;
+                    console.disable_raw_mode()?;
+
+                    break;
+                }
+            }
+
+            None => {}
+        }
+    }
 
     Ok(())
 }
 
-fn get_time(greeter: &Greeter) -> String {
-    let format = match &greeter.time_format {
-        Some(format) => Cow::Borrowed(format),
-        None => Cow::Owned(strings::get("date")),
-    };
+/// Ends the greeter with `status`: cancels the session with greetd unless it succeeded,
+/// clears the screen and leaves the terminal's modes.
+pub async fn exit(greeter: &mut Greeter, status: AuthStatus, console: &mut dyn Console) {
+    tracing::info!("preparing exit with status {}", status);
 
-    // A bad format shows nothing rather than panicking (validated at load).
-    jiff::fmt::strtime::format(format.as_ref(), &SystemClock.now()).unwrap_or_default()
+    match status {
+        AuthStatus::Success => {}
+        AuthStatus::Cancel | AuthStatus::Failure => Ipc::cancel(greeter).await,
+    }
+
+    console.clear_screen();
+
+    let _ = console.leave_alternate_screen();
+    let _ = console.disable_raw_mode();
+
+    greeter.exit = Some(status);
 }
-
-fn status_label<S>(palette: &Palette, text: S) -> Span<'static>
-where
-    S: Into<String>,
-{
-    atoms::key_hint(palette, text)
-}
-
-fn status_value<S>(greeter: &Greeter, palette: &Palette, button: Button, text: S) -> Span<'static>
-where
-    S: Into<String>,
-{
-    let relevant_mode = match button {
-        Button::Command => Mode::Command,
-        Button::Session => Mode::Sessions,
-        Button::Power => Mode::Power,
-        Button::Other => return atoms::action(palette, &text.into(), false),
-    };
-
-    atoms::action(palette, &text.into(), greeter.mode == relevant_mode)
-}
-
-fn prompt_value<S>(palette: &Palette, text: Option<S>) -> Span<'static>
-where
-    S: Into<String>,
-{
-    atoms::prompt(palette, text)
-}
-
-fn themed_text<S>(palette: &Palette, text: S) -> Span<'static>
-where
-    S: Into<String>,
-{
-    atoms::text(palette, text)
-}
-
-#[cfg(test)]
-mod tests;

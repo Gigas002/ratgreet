@@ -10,7 +10,7 @@ May depend on: no workspace crate; restricted libraries: `greetd_ipc`
 
 | Module | What |
 | ------ | ---- |
-| `greeter` | `Greeter`, the state: mode, buffers, menus, the connection |
+| `greeter` | `Greeter`, the login's state: mode, buffers, menus, the connection (no layout) |
 | `keyboard` | `handle`: what a key does in each mode |
 | `key` | `Key`, `KeyCode`, `Modifiers`: a key press, terminal-free |
 | `ipc` | `Ipc`: the queue of requests to greetd and its answers |

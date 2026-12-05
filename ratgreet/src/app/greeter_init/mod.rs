@@ -1,7 +1,7 @@
 use libratgreet::{
     clock::SystemClock,
     event::Event,
-    greeter::{GreetAlign, Greeter, SecretDisplay},
+    greeter::Greeter,
     info::{get_issue, get_sessions},
     model::{
         menu::Menu,
@@ -12,22 +12,19 @@ use libratgreet::{
 };
 use tokio::sync::mpsc::Sender;
 
-use crate::config::SecretDisplayMode;
 use crate::settings::{SessionKind, Settings};
-use crate::ui::strings;
+use crate::strings;
 
-impl From<crate::theme::GreetAlign> for GreetAlign {
-    fn from(value: crate::theme::GreetAlign) -> Self {
-        match value {
-            crate::theme::GreetAlign::Left => GreetAlign::Left,
-            crate::theme::GreetAlign::Center => GreetAlign::Center,
-            crate::theme::GreetAlign::Right => GreetAlign::Right,
-        }
-    }
-}
+#[cfg(test)]
+mod tests;
 
-/// The greeter, connected to greetd; the error says why it can't be.
-pub async fn init_greeter(events: Sender<Event>, settings: &Settings) -> Result<Greeter, String> {
+/// The greeter `settings` describe, sending its events to `events`, connected to greetd at
+/// `socket` if given; the error says why it can't connect.
+pub async fn init_greeter(
+    events: Sender<Event>,
+    settings: &Settings,
+    socket: Option<String>,
+) -> Result<Greeter, String> {
     let mut greeter = Greeter::default();
     greeter.events = Some(events);
 
@@ -39,10 +36,8 @@ pub async fn init_greeter(events: Sender<Event>, settings: &Settings) -> Result<
 
     apply_config(&mut greeter, settings);
 
-    #[cfg(not(feature = "test-harness"))]
-    {
-        greeter.socket =
-            std::env::var("GREETD_SOCK").map_err(|_| "GREETD_SOCK must be defined".to_string())?;
+    if let Some(socket) = socket {
+        greeter.socket = socket;
         greeter.connect().await.map_err(|err| err.to_string())?;
     }
 
@@ -71,20 +66,6 @@ pub async fn init_greeter(events: Sender<Event>, settings: &Settings) -> Result<
 fn apply_config(greeter: &mut Greeter, settings: &Settings) {
     greeter.debug = settings.logging.debug;
     greeter.logfile = settings.logging.file.clone();
-    greeter.time = settings.ui.show_time;
-    greeter.time_format = settings.ui.time_format.clone();
-
-    greeter.width = settings.ui.width;
-    greeter.window_padding = settings.ui.window_padding;
-    greeter.container_padding = settings.ui.container_padding.saturating_add(1);
-    greeter.prompt_padding = settings.ui.prompt_padding;
-    greeter.greet_align = settings.ui.greet_align.into();
-
-    greeter.secret_display = match settings.secrets.display {
-        SecretDisplayMode::Hidden => SecretDisplay::Hidden,
-        SecretDisplayMode::Plain => SecretDisplay::Plain,
-        SecretDisplayMode::Masked => SecretDisplay::Masked(settings.secrets.mask_char),
-    };
 
     if settings.ui.issue {
         greeter.greeting = get_issue(&SystemClock);
