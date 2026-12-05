@@ -70,7 +70,7 @@ sessions, power, processing).
 - [x] 1.4 Layout leaves `Greeter`; the loop with its ports, `screens/greeter` as options +
       view model + view, `widgets/`; `ui/`'s drawing code removed; `test-harness` removed.
       Done when the 297 sessions are identical.
-- [ ] 1.5 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
+- [x] 1.5 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
       Migration pending emptied.
 
 ## Progress
@@ -86,3 +86,13 @@ sessions, power, processing).
   identical; the 14 end-to-end tests run the real loop. They hung at first: the loop now
   clears the terminal in tests too, and the test backend's `clear_region(All)` took its
   buffer's lock twice; fixed in the test backend.
+- The end-to-end tests flaked under `stress.sh 20` after 1.4 (4 failures in 80 runs, 0 in
+  80 at 1.3): they asserted on the next frame, and the old draw, which took the greeter's
+  write lock, had happened to wait for greetd's answer. They now wait a few frames for
+  what they assert and fail when their script doesn't finish (it passed silently after 5
+  seconds); 0 failures in 80 runs.
+- 1.5: the template's scripts, the `crates` job in CI, release builds stripped; §0 has
+  nothing pending. `scripts/gates.sh` passes ("4 crates follow"); `stress.sh 20`, 0
+  failures. The release binary in a pseudo-terminal against greetd-stub (a login; a wrong
+  password, the command editor, the sessions and power menus) draws what the 1.3 binary
+  draws, the clock aside.

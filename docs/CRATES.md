@@ -4,11 +4,10 @@ Every crate of ratgreet, what it may depend on and what it owns. **This structur
 rule**: a change to it needs a reason, the user's agreement, and lands here first. The
 template's `scripts/check_crates.py` (the `crates` gate) checks every manifest against the
 table and the diagram below. The layers and why they exist are in
-[ARCHITECTURE.md](ARCHITECTURE.md) §1 and §14; what the code doesn't follow yet is in its
-§0, "Migration pending".
+[ARCHITECTURE.md](ARCHITECTURE.md) §1 and §14; how they map onto this repository, its §0.
 
-The crates sit at the repository root, each in the folder of its name (planned ones
-included), not in `crates/`.
+The crates sit at the repository root, each in the folder of its name, not in
+`crates/`.
 
 ## The graph
 
@@ -63,7 +62,7 @@ flowchart TD
 | ----- | ----- | ---- | ----- |
 | `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless | the terminal, ratatui |
 | `ratgreet-tui-ui` | Design system | The terminal's look: `tokens/` (colors, the palette of roles), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
-| `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets (today `ui/`, `theme/`, `color/`) | greetd code |
+| `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets, the theme file | greetd code |
 | `ratgreet-tests` | Tests | Shared test fixtures and the end-to-end tests (`tests/`) | production code |
 
 **Headless first**: everything ratgreet does runs without a UI, so every frontend and the

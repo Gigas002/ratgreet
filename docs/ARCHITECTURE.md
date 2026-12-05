@@ -4,29 +4,19 @@ How ratgreet is structured, and what must hold before any change is committed. T
 rules, not suggestions: "must" means a reviewer (or an audit) treats a violation as a
 defect. When a rule doesn't fit, change this document in the same commit and record why in
 [`DECISIONS.md`](DECISIONS.md). The rules come from the rust template; §0 says how they map
-onto this repository, and what doesn't follow them yet.
+onto this repository.
 
 ## 0. This repository
 
-| Crate | Layer | Status | Owns |
-| ----- | ----- | ------ | ---- |
-| `libratgreet` | Domain and use cases | exists | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless |
-| `ratgreet-tui-ui` | Design system | exists | The terminal's look: `tokens/` (colors, the palette of roles), `atoms/`, `molecules/`, from plain values |
-| `ratgreet` | Frontend | exists | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets (today `ui/`, `theme/`, `color/`) |
-| `ratgreet-tests` | Tests | exists | Shared test fixtures and the end-to-end tests (`tests/`) |
+| Crate | Layer | Owns |
+| ----- | ----- | ---- |
+| `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless |
+| `ratgreet-tui-ui` | Design system | The terminal's look: `tokens/` (colors, the palette of roles), `atoms/`, `molecules/`, from plain values |
+| `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets, the theme file |
+| `ratgreet-tests` | Tests | Shared test fixtures and the end-to-end tests (`tests/`) |
 
 What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit at the
 repository root, not in `crates/` (§2).
-
-### Migration pending
-
-The code predates these rules; the refactor that brings it here comes next (the user,
-2026-12-05). Until it lands, this is what differs. Nothing here excuses new code from a rule:
-new code follows the rules, and a change that touches an item below moves it toward them.
-
-- **New crates** to create: none; `ratgreet-tui-ui` exists.
-- **Manifests against [CRATES.md](CRATES.md)**: none break it (`check_crates.py`, 2026-12-05).
-- **Tooling** from the template: `scripts/gates.sh` (with the `crates` gate, `scripts/check_crates.py`), `stress.sh`, `coverage.sh` and `measure.py`. Until then, the commands in AGENTS.md.
 
 ---
 
