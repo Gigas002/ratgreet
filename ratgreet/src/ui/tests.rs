@@ -73,7 +73,7 @@ async fn the_loop_draws_on_a_redraw_and_ends_on_an_exit() {
         status.downcast_ref::<AuthStatus>(),
         Some(AuthStatus::Success)
     ));
-    assert!(text(&terminal).contains("Username: alice"));
+    assert!(text(&terminal).contains("Username: grace"));
     assert_eq!(
         console.calls,
         ["clear_screen", "leave_alternate_screen", "disable_raw_mode"]

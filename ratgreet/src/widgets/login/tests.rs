@@ -10,7 +10,7 @@ fn vm(stage: Stage, greeting: Option<&str>) -> LoginVm {
         align: Alignment::Center,
         stage,
         username_label: "Username:".into(),
-        username: "alice".into(),
+        username: "grace".into(),
         answer: None::<AnswerVm>,
         message: None,
         cursor: LoginCursor::None,

@@ -51,7 +51,7 @@ pub fn clock() -> ManualClock {
     ManualClock::new(now())
 }
 
-/// A greeter in `mode` with the user `alice`, five sessions and two power options; in
+/// A greeter in `mode` with the user `grace`, five sessions and two power options; in
 /// the password mode greetd asked `Password:` and `secret` is typed; with `text`, a long
 /// greeting and a message.
 pub fn greeter(mode: Mode, text: bool) -> Greeter {
@@ -65,7 +65,7 @@ pub fn greeter(mode: Mode, text: bool) -> Greeter {
         greeter.greeting = Some("Welcome to a host with a long banner line\n".repeat(3));
         greeter.message = Some("Authentication failed, please try again.".into());
     }
-    greeter.username.value = "alice".into();
+    greeter.username.value = "grace".into();
     greeter.sessions = Menu {
         title: "Change session".into(),
         options: (0..5)

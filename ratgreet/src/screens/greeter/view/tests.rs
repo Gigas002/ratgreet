@@ -114,7 +114,7 @@ fn processing_fits_a_narrow_terminal() {
 fn the_login_shows_the_user_and_the_cursor_after_it() {
     let (text, cursor) = screen(Mode::Username, &Options::default(), (80, 25));
     assert!(text.contains("Authenticate into box"), "{text}");
-    assert!(text.contains("Username: alice"), "{text}");
+    assert!(text.contains("Username: grace"), "{text}");
     // The panel fills the 80 columns: 2 cells of padding, the label and a space, 5 letters.
     assert_eq!((cursor.x, cursor.y), (2 + 10 + 5, 12));
 }

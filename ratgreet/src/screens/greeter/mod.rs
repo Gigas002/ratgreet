@@ -8,7 +8,7 @@
 //!
 //!         ┌ Authenticate into host ─────────────┐
 //!         │          Welcome to host            │             the greeting
-//!         │ Username: alice                     │
+//!         │ Username: grace                     │
 //!         │ Password: *****                     │             greetd's prompt
 //!         └─────────────────────────────────────┘
 //!               Authentication failed              a message from greetd

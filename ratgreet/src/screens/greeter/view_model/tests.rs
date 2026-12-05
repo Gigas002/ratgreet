@@ -89,10 +89,10 @@ fn a_secret_is_masked_plain_or_hidden() {
 
 #[test]
 fn the_cursor_stays_within_the_input() {
-    assert_eq!(cursor_in("alice", 0), 5);
-    assert_eq!(cursor_in("alice", -2), 3);
-    assert_eq!(cursor_in("alice", -9), 0);
-    assert_eq!(cursor_in("alice", 4), 5);
+    assert_eq!(cursor_in("grace", 0), 5);
+    assert_eq!(cursor_in("grace", -2), 3);
+    assert_eq!(cursor_in("grace", -9), 0);
+    assert_eq!(cursor_in("grace", 4), 5);
 }
 
 #[test]
