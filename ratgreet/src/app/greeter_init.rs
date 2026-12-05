@@ -1,4 +1,5 @@
 use libratgreet::{
+    clock::SystemClock,
     event::Event,
     greeter::{GreetAlign, Greeter, SecretDisplay},
     info::{get_issue, get_sessions},
@@ -86,7 +87,7 @@ fn apply_config(greeter: &mut Greeter, settings: &Settings) {
     };
 
     if settings.ui.issue {
-        greeter.greeting = get_issue();
+        greeter.greeting = get_issue(&SystemClock);
     } else {
         greeter.greeting = settings.ui.greeting.clone();
     }

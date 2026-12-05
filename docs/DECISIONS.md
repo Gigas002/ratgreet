@@ -61,3 +61,20 @@ weekly pull request, and every GitHub Actions update into another. **Why**: one 
 request a week to review, and the lockfile moves as a whole. **Alternatives**: majors in
 pull requests of their own (more pull requests). **Cost**: a major that breaks the build
 holds the whole group until it's fixed in that pull request.
+
+## 2026-12-05 The migration
+
+### libratgreet's own keys
+
+**Decision**: libratgreet takes keys as `key::Key`, a code and a set of modifiers matched
+exactly as crossterm's were; the binary reads the terminal and converts. **Why**: the
+domain must not depend on a terminal library (CRATES.md), and the key handler's tests
+need no terminal. **Alternatives**: keeping crossterm's type (libratgreet keeps ratatui).
+Keys the greeter doesn't use become `KeyCode::Other`, which it ignores as before.
+
+### `unsafe` is denied, not forbidden
+
+**Decision**: the workspace denies `unsafe_code`; the caps-lock ioctl allows it where it
+is, with its safety argument. **Why**: that one call needs it; denying still makes every
+new use a visible, reviewed exception.
+

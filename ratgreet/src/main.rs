@@ -1,9 +1,12 @@
+//! The ratgreet binary: a greetd greeter in the terminal. Reads the flags, resolves the
+//! settings, prepares the terminal, connects to greetd and runs the loop.
+
 use std::{io, process};
 
 use clap::Parser;
-use libratgreet::{event::Events, greeter::AuthStatus};
+use libratgreet::greeter::AuthStatus;
 use ratatui::backend::CrosstermBackend;
-use ratgreet::{app, cli::Cli, settings};
+use ratgreet::{app, cli::Cli, settings, ui::input::Events};
 
 #[tokio::main]
 async fn main() {

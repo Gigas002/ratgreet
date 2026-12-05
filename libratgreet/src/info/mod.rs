@@ -8,6 +8,7 @@ use std::{
     sync::LazyLock,
 };
 
+use crate::clock::Clock;
 use ini::Ini;
 use rustix::system::uname;
 
@@ -39,6 +40,7 @@ fn cstr_str(c: &CStr) -> &str {
     c.to_str().unwrap_or("")
 }
 
+/// The machine's host name.
 pub fn get_hostname() -> String {
     cstr_str(uname().nodename()).to_string()
 }
@@ -112,9 +114,11 @@ fn expand_source(issue: &str, os_release: &HashMap<String, String>) -> String {
     result
 }
 
-pub fn get_issue() -> Option<String> {
+/// `/etc/issue` with its escapes expanded (dates and times from `clock`); `None` when
+/// it can't be read.
+pub fn get_issue(clock: &dyn Clock) -> Option<String> {
     let (date, time) = {
-        let now = jiff::ZonedDateTime::now();
+        let now = clock.now();
         let format = |f| jiff::fmt::strtime::format(f, &now).unwrap_or_default();
 
         (format("%a %b %_d %Y"), format("%H:%M:%S"))
@@ -157,6 +161,11 @@ pub fn get_issue() -> Option<String> {
     None
 }
 
+/// The sessions in the greeter's session directories (or the default ones).
+///
+/// # Errors
+///
+/// When a directory can't be read.
 pub fn get_sessions(greeter: &Greeter) -> Result<Vec<Session>, Box<dyn Error>> {
     let paths = if greeter.session_paths.is_empty() {
         &*DEFAULT_SESSION_PATHS
@@ -258,6 +267,7 @@ pub fn capslock_status_of(fd: impl std::os::fd::AsFd) -> bool {
     const K_CAPSLOCK: u8 = 0x04;
 
     // SAFETY: KDGKBLED writes a single `char` of flags into the output.
+    #[allow(unsafe_code)]
     let flags = unsafe { rustix::ioctl::ioctl(fd, rustix::ioctl::Getter::<KDGKBLED, u8>::new()) };
     flags.is_ok_and(|flags| flags & K_CAPSLOCK != 0)
 }

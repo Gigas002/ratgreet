@@ -4,6 +4,7 @@
 
 ### Changed
 
+- `libratgreet` no longer depends on ratatui: keys are its own `key::Key` (`Event::Key`, `keyboard::handle`), and reading the terminal (`event::Events`) moved to the binary (`ratgreet::ui::input`). `info::get_issue` takes a `clock::Clock`; `libratgreet` has no `test-harness` feature.
 - Dates and times are formatted with `jiff` instead of `chrono`, which is unmaintained (RUSTSEC-2026-0543). `[ui].time_format` still takes strftime formats; a format jiff can't print is rejected when the theme loads.
 - `libratgreet`: `Greeter::connect` and `Greeter::reset` return `io::Result<()>` instead of exiting the process; `init_greeter` returns `Result<Greeter, String>`.
 - The CAPS LOCK indicator reads the console's keyboard flags with an ioctl instead of running `kbdinfo` on every redraw (about two processes a second while the login screen is idle); `kbd` is no longer needed for it.

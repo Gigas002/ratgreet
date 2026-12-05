@@ -61,7 +61,7 @@ flowchart TD
 
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
-| `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, keyboard layout, power actions; headless | the terminal, ratatui |
+| `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless | the terminal, ratatui |
 | `ratgreet-tui-ui` (planned) | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets (today `ui/`, `theme/`, `color/`) | greetd code |
 | `ratgreet-tests` | Tests | Shared test fixtures and the end-to-end tests (`tests/`) | production code |

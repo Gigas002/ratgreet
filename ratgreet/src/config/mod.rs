@@ -13,57 +13,83 @@ mod tests;
 /// Where `--debug` logs by default: a directory only the greeter user can
 /// write (`dist/tmpfiles.conf` creates it), not world-writable `/tmp`.
 pub const DEFAULT_LOG_FILE: &str = "/var/log/ratgreet/ratgreet.log";
+/// The command X11 sessions start through by default.
 pub const DEFAULT_XSESSION_WRAPPER: &str = "startx /usr/bin/env";
+/// The default mask character for secrets.
 pub const DEFAULT_ASTERISKS_CHAR: &str = "*";
 
+/// The config file (`config.toml`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
+    /// `[logging]`.
     #[serde(default)]
     pub logging: Logging,
+    /// `[session]`.
     #[serde(default)]
     pub session: Session,
+    /// `[secrets]`.
     #[serde(default)]
     pub secrets: Secrets,
+    /// `[keybindings]`.
     #[serde(default)]
     pub keybindings: Keybindings,
+    /// `[power]`.
     #[serde(default)]
     pub power: Power,
 }
 
+/// `[logging]`: how much is logged, and where.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Logging {
+    /// The least severe level logged.
     #[serde(default = "default_log_level")]
     pub level: LogLevel,
+    /// The log file, else the default.
     pub file: Option<String>,
 }
 
+/// A log level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum LogLevel {
+    /// Everything.
     Trace,
+    /// Debugging and up.
     Debug,
+    /// Information and up.
     #[default]
     Info,
+    /// Warnings and errors.
     Warn,
+    /// Errors only.
     Error,
 }
 
+/// `[session]`: what starts on login, and where sessions are found.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Session {
+    /// The command started by default.
     pub cmd: Option<String>,
+    /// `NAME=value` pairs set for the default command.
     #[serde(default)]
     pub env: Vec<String>,
+    /// Where Wayland session files are looked for.
     #[serde(default = "default_wayland_dirs")]
     pub wayland_dirs: Vec<PathBuf>,
+    /// Where X11 session files are looked for.
     #[serde(default = "default_x11_dirs")]
     pub x11_dirs: Vec<PathBuf>,
+    /// A command non-X11 sessions start through.
     pub session_wrapper: Option<String>,
+    /// The command X11 sessions start through.
     #[serde(default = "default_xsession_wrapper")]
     pub xsession_wrapper: String,
+    /// Start X11 sessions without a wrapper.
     #[serde(default)]
     pub no_xsession_wrapper: bool,
 }
 
+/// How secrets show while typed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SecretDisplayMode {
@@ -76,10 +102,13 @@ pub enum SecretDisplayMode {
     Masked,
 }
 
+/// `[secrets]`: how secrets show.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Secrets {
+    /// How they show.
     #[serde(default)]
     pub display: SecretDisplayMode,
+    /// The mask character, when masked.
     #[serde(default = "default_mask_char")]
     pub mask_char: String,
 }
@@ -93,20 +122,28 @@ impl Default for Secrets {
     }
 }
 
+/// `[keybindings]`: the function keys (`1` for F1) that open each panel.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Keybindings {
+    /// The command editor.
     #[serde(default = "default_kb_command")]
     pub command: u8,
+    /// The sessions menu.
     #[serde(default = "default_kb_sessions")]
     pub sessions: u8,
+    /// The power menu.
     #[serde(default = "default_kb_power")]
     pub power: u8,
 }
 
+/// `[power]`: the power commands.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Power {
+    /// The shutdown command, else the default.
     pub shutdown: Option<String>,
+    /// The reboot command, else the default.
     pub reboot: Option<String>,
+    /// Run them without `setsid`.
     #[serde(default)]
     pub no_setsid: bool,
 }
@@ -143,17 +180,25 @@ fn default_kb_power() -> u8 {
     12
 }
 
+/// Why the config can't be used.
 #[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
+    /// There is no file at `path`.
     #[error("config not found at {path}")]
-    NotFound { path: PathBuf },
+    NotFound {
+        /// The path looked at.
+        path: PathBuf,
+    },
 
+    /// It can't be read.
     #[error("IO: {0}")]
     Io(#[from] io::Error),
 
+    /// It is not valid TOML for a config.
     #[error("TOML deserialize: {0}")]
     TomlDeserialize(#[from] toml::de::Error),
 
+    /// A value is out of range.
     #[error("{0}")]
     Validation(String),
 }
@@ -359,6 +404,11 @@ impl Default for Keybindings {
 }
 
 impl Config {
+    /// Checks the values TOML can't.
+    ///
+    /// # Errors
+    ///
+    /// [`ConfigError::Validation`], naming the value.
     pub fn validate(&self) -> Result<(), ConfigError> {
         if self.secrets.display == SecretDisplayMode::Masked
             && self.secrets.mask_char.chars().count() != 1

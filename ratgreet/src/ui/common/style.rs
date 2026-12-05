@@ -8,19 +8,31 @@ enum Component {
     Fg,
 }
 
+/// A role in the theme.
 pub enum Themed {
+    /// The panels' background.
     Container,
+    /// The time line.
     Time,
+    /// Plain text.
     Text,
+    /// Borders.
     Border,
+    /// Titles.
     Title,
+    /// The greeting.
     Greet,
+    /// Prompts.
     Prompt,
+    /// What is typed.
     Input,
+    /// Actions.
     Action,
+    /// Action keys.
     ActionButton,
 }
 
+/// The colors of each role.
 #[derive(Clone, Default)]
 pub struct Theme {
     container: Option<(Component, Color)>,
@@ -36,6 +48,7 @@ pub struct Theme {
 }
 
 impl Theme {
+    /// The theme in `spec`: `role=color` pairs separated by `;`.
     pub fn parse(spec: &str) -> Theme {
         use Component::*;
 
@@ -78,6 +91,7 @@ impl Theme {
         style
     }
 
+    /// The style of `targets`, applied in order.
     pub fn of(&self, targets: &[Themed]) -> Style {
         targets
             .iter()

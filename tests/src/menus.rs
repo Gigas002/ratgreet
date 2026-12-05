@@ -1,5 +1,5 @@
 use libgreetd_stub::SessionOptions;
-use ratatui::crossterm::event::{KeyCode, KeyModifiers};
+use libratgreet::key::{KeyCode, Modifiers};
 
 use libratgreet::{
     model::{menu::Menu, power_item::Power, sessions::Session},
@@ -93,7 +93,7 @@ async fn change_command() {
             assert!(runner.output().await.contains("New command: uname"));
 
             runner
-                .send_modified_key(KeyCode::Char('u'), KeyModifiers::CONTROL)
+                .send_modified_key(KeyCode::Char('u'), Modifiers::CONTROL)
                 .await;
             runner.send_text("mynewcommand").await;
             runner.send_key(KeyCode::Enter).await;

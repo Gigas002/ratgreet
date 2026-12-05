@@ -16,9 +16,12 @@ use crate::{
 mod safe_debug;
 use safe_debug::SafeDebug;
 
+/// The queue of requests to greetd: keys add to it, and [`Ipc::handle`] sends them one
+/// at a time and applies greetd's answers.
 #[derive(Clone)]
 pub struct Ipc(Arc<IpcHandle>);
 
+/// The queue behind an [`Ipc`].
 pub struct IpcHandle {
     tx: RwLock<Sender<Request>>,
     rx: Mutex<Receiver<Request>>,
@@ -31,6 +34,7 @@ impl Default for Ipc {
 }
 
 impl Ipc {
+    /// An empty queue.
     pub fn new() -> Ipc {
         let (tx, rx) = tokio::sync::mpsc::channel::<Request>(10);
 
@@ -40,16 +44,23 @@ impl Ipc {
         }))
     }
 
+    /// Queues `request`.
     pub async fn send(&self, request: Request) {
         tracing::info!("sending request to greetd: {}", request.safe_repr());
 
         let _ = self.0.tx.read().await.send(request).await;
     }
 
+    /// The next queued request, waiting for one.
     pub async fn next(&mut self) -> Option<Request> {
         self.0.rx.lock().await.recv().await
     }
 
+    /// Sends the next queued request to greetd and applies its answer to `greeter`.
+    ///
+    /// # Errors
+    ///
+    /// When talking to greetd fails.
     pub async fn handle(&mut self, greeter: Arc<RwLock<Greeter>>) -> Result<(), Box<dyn Error>> {
         let request = self.next().await;
 
@@ -221,6 +232,7 @@ impl Ipc {
         Ok(())
     }
 
+    /// Cancels the session under way with greetd.
     pub async fn cancel(greeter: &mut Greeter) {
         tracing::info!("cancelling session");
 

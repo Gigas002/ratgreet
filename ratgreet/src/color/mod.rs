@@ -7,6 +7,7 @@ use ratatui::style::Color;
 #[cfg(test)]
 mod tests;
 
+/// A theme color that is neither a known name nor `#RGB` / `#RRGGBB`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParseColorError;
 

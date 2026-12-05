@@ -1,5 +1,5 @@
 use libgreetd_stub::SessionOptions;
-use ratatui::crossterm::event::{KeyCode, KeyModifiers};
+use libratgreet::key::{KeyCode, Modifiers};
 
 use super::common::IntegrationRunner;
 
@@ -18,7 +18,7 @@ async fn exit() {
 
         async move {
             runner
-                .send_modified_key(KeyCode::Char('x'), KeyModifiers::CONTROL)
+                .send_modified_key(KeyCode::Char('x'), Modifiers::CONTROL)
                 .await;
             runner.wait_for_render().await;
         }

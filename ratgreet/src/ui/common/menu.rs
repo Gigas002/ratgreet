@@ -14,7 +14,9 @@ use crate::ui::{
     util::{get_rect_bounds, titleize},
 };
 
+/// Draws a menu.
 pub trait DrawMenu {
+    /// Draws it centered; the cursor position.
     fn draw(
         &self,
         greeter: &Greeter,

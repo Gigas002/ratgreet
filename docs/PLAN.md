@@ -64,7 +64,7 @@ sessions, power, processing).
 ### 1. The layered architecture
 
 - [x] 1.1 Dependencies updated, dependabot grouped (9a30188).
-- [ ] 1.2 Workspace lints; public items documented; libratgreet's `Key` and `Clock`; the
+- [x] 1.2 Workspace lints; public items documented; libratgreet's `Key` and `Clock`; the
       key reader moves to the binary; libratgreet without ratatui.
 - [ ] 1.3 `ratgreet-tui-ui`: tokens, atoms, molecules; `theme/` builds a `Palette`.
 - [ ] 1.4 Layout leaves `Greeter`; the loop with its ports, `screens/greeter` as options +
@@ -76,3 +76,6 @@ sessions, power, processing).
 ## Progress
 
 - 1.1 9a30188.
+- 1.2: the 297 sessions are identical. The time line and `/etc/issue` read
+  `SystemClock` directly until step 1.4. The binary's unused `greetd_ipc` dependency
+  is gone.

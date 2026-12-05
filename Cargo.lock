@@ -583,7 +583,6 @@ version = "0.2.0"
 dependencies = [
  "greetd_ipc",
  "jiff",
- "ratatui",
  "rust-ini",
  "rustix",
  "tempfile",
@@ -919,7 +918,6 @@ name = "ratgreet"
 version = "0.2.0"
 dependencies = [
  "clap",
- "greetd_ipc",
  "jiff",
  "libratgreet",
  "ratatui",

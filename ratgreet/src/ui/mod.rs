@@ -1,5 +1,7 @@
 mod command;
+/// What the panels share.
 pub mod common;
+pub mod input;
 mod processing;
 mod prompt;
 pub(crate) mod strings;
@@ -12,7 +14,12 @@ use std::{
     sync::Arc,
 };
 
-use libratgreet::{Greeter, Mode, info::capslock_status, model::sessions::SessionSource};
+use libratgreet::{
+    Greeter, Mode,
+    clock::{Clock, SystemClock},
+    info::capslock_status,
+    model::sessions::SessionSource,
+};
 use ratatui::{
     Terminal,
     layout::{Alignment, Constraint, Direction, Layout},
@@ -41,6 +48,11 @@ enum Button {
     Other,
 }
 
+/// Draws the greeter.
+///
+/// # Errors
+///
+/// When the terminal can't be drawn on.
 pub async fn draw<B>(
     greeter: Arc<RwLock<Greeter>>,
     theme: &Theme,
@@ -176,7 +188,7 @@ fn get_time(greeter: &Greeter) -> String {
     };
 
     // A bad format shows nothing rather than panicking (validated at load).
-    jiff::fmt::strtime::format(format.as_ref(), &jiff::ZonedDateTime::now()).unwrap_or_default()
+    jiff::fmt::strtime::format(format.as_ref(), &SystemClock.now()).unwrap_or_default()
 }
 
 fn status_label<'s, S>(theme: &Theme, text: S) -> Span<'s>

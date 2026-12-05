@@ -10,7 +10,7 @@ onto this repository, and what doesn't follow them yet.
 
 | Crate | Layer | Status | Owns |
 | ----- | ----- | ------ | ---- |
-| `libratgreet` | Domain and use cases | exists | The greeter: the greetd session, users and sessions, system info, keyboard layout, power actions; headless |
+| `libratgreet` | Domain and use cases | exists | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless |
 | `ratgreet-tui-ui` | Design system | planned | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
 | `ratgreet` | Frontend | exists | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets (today `ui/`, `theme/`, `color/`) |
 | `ratgreet-tests` | Tests | exists | Shared test fixtures and the end-to-end tests (`tests/`) |
@@ -25,9 +25,7 @@ The code predates these rules; the refactor that brings it here comes next (the 
 new code follows the rules, and a change that touches an item below moves it toward them.
 
 - **New crates** to create: `ratgreet-tui-ui`.
-- **Manifests against [CRATES.md](CRATES.md)** (`check_crates.py`, run 2026-12-05 on the code as it was):
-  - `libratgreet` depends on `ratatui`, restricted to other crates
-  - `ratgreet` depends on `greetd_ipc`, restricted to other crates
+- **Manifests against [CRATES.md](CRATES.md)**: none break it (`check_crates.py`, 2026-12-05).
 - **UI** (§4.1): the look moves into the design system crate (tokens, atoms, molecules); each screen splits into state (`mod.rs`), `view_model/` and `view/`; widgets become `Props` + `props(...)` + `render`; the loop takes its clock and key source as ports; UI tests by layer (§7.8).
 - **Tooling** from the template: `scripts/gates.sh` (with the `crates` gate, `scripts/check_crates.py`), `stress.sh`, `coverage.sh` and `measure.py`. Until then, the commands in AGENTS.md.
 - **Tests**: hand-written fakes at ports (§7.7) wherever a test needs time, input, a terminal or a service.

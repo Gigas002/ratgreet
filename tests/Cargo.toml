@@ -5,7 +5,7 @@ edition.workspace = true
 publish = false
 
 [dev-dependencies]
-libratgreet = { path = "../libratgreet", features = ["test-harness"] }
+libratgreet = { path = "../libratgreet" }
 ratgreet = { path = "../ratgreet", features = ["test-harness"] }
 greetd-stub = "0.3"
 tempfile.workspace = true
@@ -17,3 +17,6 @@ tokio = { workspace = true, features = [
   "process",
 ] }
 ratatui.workspace = true
+
+[lints]
+workspace = true

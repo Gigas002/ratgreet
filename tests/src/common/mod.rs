@@ -9,8 +9,8 @@ use std::{
 };
 
 use libgreetd_stub::SessionOptions;
+use libratgreet::key::{Key, KeyCode, Modifiers};
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use tempfile::NamedTempFile;
 use tokio::{
     sync::{
@@ -20,14 +20,11 @@ use tokio::{
     task::{JoinError, JoinHandle},
 };
 
-use libratgreet::{
-    event::{Event, Events},
-    greeter::Greeter,
-    model::sessions::SessionSource,
-};
+use libratgreet::{event::Event, greeter::Greeter, model::sessions::SessionSource};
 use ratgreet::{
     app::{self, init_greeter},
     settings::{CliOverrides, Settings},
+    ui::input::Events,
 };
 
 pub(super) use self::{
@@ -177,17 +174,17 @@ impl IntegrationRunner {
             .write()
             .await
             .sender
-            .send(Event::Key(KeyEvent::new(key, KeyModifiers::empty())))
+            .send(Event::Key(Key::new(key)))
             .await;
     }
 
     #[allow(unused, unused_must_use)]
-    pub async fn send_modified_key(&self, key: KeyCode, modifiers: KeyModifiers) {
+    pub async fn send_modified_key(&self, key: KeyCode, modifiers: Modifiers) {
         self.0
             .write()
             .await
             .sender
-            .send(Event::Key(KeyEvent::new(key, modifiers)))
+            .send(Event::Key(Key::with(key, modifiers)))
             .await;
     }
 
@@ -198,10 +195,7 @@ impl IntegrationRunner {
                 .write()
                 .await
                 .sender
-                .send(Event::Key(KeyEvent::new(
-                    KeyCode::Char(char),
-                    KeyModifiers::empty(),
-                )))
+                .send(Event::Key(Key::new(KeyCode::Char(char))))
                 .await;
         }
 
@@ -209,10 +203,7 @@ impl IntegrationRunner {
             .write()
             .await
             .sender
-            .send(Event::Key(KeyEvent::new(
-                KeyCode::Enter,
-                KeyModifiers::empty(),
-            )))
+            .send(Event::Key(Key::new(KeyCode::Enter)))
             .await;
     }
 

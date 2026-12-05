@@ -1,7 +1,7 @@
 use std::{error::Error, io, sync::Arc};
 
 use libratgreet::{
-    event::{Event, Events},
+    event::Event,
     greeter::{AuthStatus, Greeter},
     ipc::Ipc,
     keyboard,
@@ -17,7 +17,7 @@ use tokio::sync::RwLock;
 #[cfg(all(not(test), not(feature = "test-harness")))]
 use ratatui::crossterm::terminal::{EnterAlternateScreen, enable_raw_mode};
 
-use crate::ui::common::style::Theme;
+use crate::ui::{common::style::Theme, input::Events};
 
 mod greeter_init;
 
@@ -49,11 +49,19 @@ pub fn prepare_terminal() -> io::Result<()> {
     Ok(())
 }
 
+/// Leaves the terminal alone: the tests draw on a test backend.
 #[cfg(any(test, feature = "test-harness"))]
 pub fn prepare_terminal() -> io::Result<()> {
     Ok(())
 }
 
+/// Runs the greeter on `backend` until it exits: draws on each redraw, applies keys,
+/// sends greetd's requests on a task of its own, runs power commands.
+///
+/// # Errors
+///
+/// The exit status as an [`AuthStatus`] once the greeter is done; else a terminal's
+/// or greetd's error.
 pub async fn run<B>(
     backend: B,
     greeter: Greeter,
@@ -123,6 +131,8 @@ where
     Ok(())
 }
 
+/// Ends the greeter with `status`, cancelling the session with greetd unless it
+/// succeeded, and restores the terminal.
 pub async fn exit(greeter: &mut Greeter, status: AuthStatus) {
     tracing::info!("preparing exit with status {}", status);
 
