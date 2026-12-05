@@ -82,14 +82,10 @@ async fn change_command() {
         async move {
             runner.wait_until_buffer_contains("Username:").await;
             runner.send_key(KeyCode::F(3)).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("CMD uname"));
+            runner.expect_on_screen("CMD uname").await;
 
             runner.send_key(KeyCode::F(2)).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("Change session command"));
+            runner.expect_on_screen("Change session command").await;
             assert!(runner.output().await.contains("New command: uname"));
 
             runner
@@ -97,9 +93,7 @@ async fn change_command() {
                 .await;
             runner.send_text("mynewcommand").await;
             runner.send_key(KeyCode::Enter).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("CMD mynewcommand"));
+            runner.expect_on_screen("CMD mynewcommand").await;
         }
     });
 
@@ -141,27 +135,21 @@ async fn session_menu() {
         async move {
             runner.wait_until_buffer_contains("Username:").await;
             runner.send_key(KeyCode::F(3)).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("List of sessions"));
+            runner.expect_on_screen("List of sessions").await;
             assert!(runner.output().await.contains("My Session"));
             assert!(runner.output().await.contains("Second Session"));
 
             runner.send_key(KeyCode::Down).await;
             runner.send_key(KeyCode::Down).await;
             runner.send_key(KeyCode::Enter).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("SESS Second Session"));
+            runner.expect_on_screen("SESS Second Session").await;
 
             runner.send_key(KeyCode::F(3)).await;
             runner.wait_for_render().await;
             runner.send_key(KeyCode::Up).await;
             runner.send_key(KeyCode::Up).await;
             runner.send_key(KeyCode::Enter).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("SESS My Session"));
+            runner.expect_on_screen("SESS My Session").await;
         }
     });
 
@@ -205,9 +193,7 @@ async fn power_menu() {
         async move {
             runner.wait_until_buffer_contains("Username:").await;
             runner.send_key(KeyCode::F(12)).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("What to do?"));
+            runner.expect_on_screen("What to do?").await;
             assert!(runner.output().await.contains("Turn it off"));
             assert!(runner.output().await.contains("And back on again"));
         }

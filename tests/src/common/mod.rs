@@ -197,7 +197,7 @@ impl IntegrationRunner {
         };
 
         tokio::select! {
-          _ = tokio::time::sleep(Duration::from_secs(5)) => {},
+          _ = tokio::time::sleep(Duration::from_secs(5)) => panic!("the test's keys and checks did not finish in 5 seconds"),
           _ = server => {}
           _ = client => {},
           ret = events => rethrow(ret),
@@ -213,6 +213,26 @@ impl IntegrationRunner {
 
             self.wait_for_render().await;
         }
+    }
+
+    /// Waits until `needle` is on screen; panics with the screen if it isn't within a
+    /// few frames. The loop handles keys and greetd's answers between redraws, so the
+    /// next frame may not show them yet.
+    #[allow(unused)]
+    pub async fn expect_on_screen(&mut self, needle: &str) {
+        for _ in 0..FRAMES {
+            if output(&self.0.read().await.buffer).contains(needle) {
+                return;
+            }
+
+            self.wait_for_render().await;
+        }
+
+        let screen = output(&self.0.read().await.buffer);
+        assert!(
+            screen.contains(needle),
+            "{needle:?} is not on screen:\n{screen}"
+        );
     }
 
     #[allow(unused, unused_must_use)]
@@ -263,6 +283,10 @@ impl IntegrationRunner {
         Output(output(&self.0.read().await.buffer))
     }
 }
+
+/// How many frames [`IntegrationRunner::expect_on_screen`] waits: about 3 seconds at the
+/// redraw rate, within the 5 seconds a test runs.
+const FRAMES: usize = 6;
 
 fn rethrow(result: Result<(), JoinError>) {
     if let Err(err) = result
