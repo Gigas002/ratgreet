@@ -92,7 +92,7 @@ impl IntegrationRunner {
             ..CliOverrides::default()
         })
         .expect("integration config must load");
-        let theme = settings.theme.clone();
+        let theme = settings.palette.clone();
 
         let client = tokio::task::spawn(async move {
             let mut greeter = init_greeter(events.sender(), &settings)

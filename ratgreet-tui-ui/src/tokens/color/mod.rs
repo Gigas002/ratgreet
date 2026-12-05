@@ -1,4 +1,5 @@
-//! CSS-like color strings for theme configuration (`#rgb`, `#rrggbb`, `#rrggbbaa`).
+//! Theme colors: names (ratatui's) and CSS-like hex (`#rgb`, `#rgba`, `#rrggbb`,
+//! `#rrggbbaa`).
 
 use std::str::FromStr;
 
@@ -24,7 +25,7 @@ impl std::error::Error for ParseColorError {}
 /// Supports `#rgb`, `#rgba`, `#rrggbb`, and `#rrggbbaa`. The alpha channel is
 /// accepted for config compatibility but ignored when rendering (ratatui has no
 /// terminal alpha).
-pub fn parse_css_color(s: &str) -> Result<Color, ParseColorError> {
+pub fn parse(s: &str) -> Result<Color, ParseColorError> {
     let s = s.trim();
     if s.starts_with('#') {
         parse_hex_color(s)

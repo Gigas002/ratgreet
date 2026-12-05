@@ -23,16 +23,17 @@ use libratgreet::{
 use ratatui::{
     Terminal,
     layout::{Alignment, Constraint, Direction, Layout},
-    style::Modifier,
     text::{Line, Span},
     widgets::Paragraph,
 };
 use tokio::sync::RwLock;
-use util::buttonize;
 
 use crate::ui::util::should_hide_cursor;
 
-use self::common::style::{Theme, Themed};
+use ratgreet_tui_ui::{
+    atoms,
+    tokens::palette::{Palette, Role},
+};
 
 pub(super) use ratatui::Frame;
 
@@ -55,7 +56,7 @@ enum Button {
 /// When the terminal can't be drawn on.
 pub async fn draw<B>(
     greeter: Arc<RwLock<Greeter>>,
-    theme: &Theme,
+    palette: &Palette,
     terminal: &mut Terminal<B>,
 ) -> Result<(), Box<dyn Error>>
 where
@@ -88,7 +89,7 @@ where
             let time_text = Span::from(get_time(&greeter));
             let time = Paragraph::new(time_text)
                 .alignment(Alignment::Center)
-                .style(theme.of(&[Themed::Time]));
+                .style(palette.style(Role::Time));
 
             f.render_widget(time, chunks[TITLEBAR_INDEX]);
         }
@@ -121,54 +122,64 @@ where
         let session_source = greeter.session_source.label(&greeter).unwrap_or("-");
 
         let status_left_text = Line::from(vec![
-            status_label(theme, "ESC"),
-            status_value(&greeter, theme, Button::Other, strings::get("action_reset")),
-            Span::from(" "),
-            status_label(theme, format!("F{}", greeter.kb_command)),
+            status_label(palette, "ESC"),
             status_value(
                 &greeter,
-                theme,
+                palette,
+                Button::Other,
+                strings::get("action_reset"),
+            ),
+            Span::from(" "),
+            status_label(palette, format!("F{}", greeter.kb_command)),
+            status_value(
+                &greeter,
+                palette,
                 Button::Command,
                 strings::get("action_command"),
             ),
             Span::from(" "),
-            status_label(theme, format!("F{}", greeter.kb_sessions)),
+            status_label(palette, format!("F{}", greeter.kb_sessions)),
             status_value(
                 &greeter,
-                theme,
+                palette,
                 Button::Session,
                 strings::get("action_session"),
             ),
             Span::from(" "),
-            status_label(theme, format!("F{}", greeter.kb_power)),
-            status_value(&greeter, theme, Button::Power, strings::get("action_power")),
+            status_label(palette, format!("F{}", greeter.kb_power)),
+            status_value(
+                &greeter,
+                palette,
+                Button::Power,
+                strings::get("action_power"),
+            ),
             Span::from(" "),
-            status_label(theme, session_source_label),
-            status_value(&greeter, theme, Button::Other, session_source),
+            status_label(palette, session_source_label),
+            status_value(&greeter, palette, Button::Other, session_source),
         ]);
         let status_left = Paragraph::new(status_left_text);
 
         f.render_widget(status_left, status_chunks[STATUSBAR_LEFT_INDEX]);
 
         if caps_lock_on {
-            let status_right_text = status_label(theme, strings::get("status_caps"));
+            let status_right_text = status_label(palette, strings::get("status_caps"));
             let status_right = Paragraph::new(status_right_text).alignment(Alignment::Right);
 
             f.render_widget(status_right, status_chunks[STATUSBAR_RIGHT_INDEX]);
         }
 
         let cursor = match greeter.mode {
-            Mode::Command => self::command::draw(&mut greeter, theme, f).ok(),
+            Mode::Command => self::command::draw(&mut greeter, palette, f).ok(),
             Mode::Sessions => {
                 use common::menu::DrawMenu;
-                greeter.sessions.draw(&greeter, theme, f).ok()
+                greeter.sessions.draw(&greeter, palette, f).ok()
             }
             Mode::Power => {
                 use common::menu::DrawMenu;
-                greeter.powers.draw(&greeter, theme, f).ok()
+                greeter.powers.draw(&greeter, palette, f).ok()
             }
-            Mode::Processing => self::processing::draw(&mut greeter, theme, f).ok(),
-            _ => self::prompt::draw(&mut greeter, theme, f).ok(),
+            Mode::Processing => self::processing::draw(&mut greeter, palette, f).ok(),
+            _ => self::prompt::draw(&mut greeter, palette, f).ok(),
         };
 
         if !hide_cursor && let Some(cursor) = cursor {
@@ -191,19 +202,14 @@ fn get_time(greeter: &Greeter) -> String {
     jiff::fmt::strtime::format(format.as_ref(), &SystemClock.now()).unwrap_or_default()
 }
 
-fn status_label<'s, S>(theme: &Theme, text: S) -> Span<'s>
+fn status_label<S>(palette: &Palette, text: S) -> Span<'static>
 where
     S: Into<String>,
 {
-    Span::styled(
-        text.into(),
-        theme
-            .of(&[Themed::ActionButton])
-            .add_modifier(Modifier::REVERSED),
-    )
+    atoms::key_hint(palette, text)
 }
 
-fn status_value<'s, S>(greeter: &Greeter, theme: &Theme, button: Button, text: S) -> Span<'s>
+fn status_value<S>(greeter: &Greeter, palette: &Palette, button: Button, text: S) -> Span<'static>
 where
     S: Into<String>,
 {
@@ -211,40 +217,24 @@ where
         Button::Command => Mode::Command,
         Button::Session => Mode::Sessions,
         Button::Power => Mode::Power,
-
-        _ => {
-            return Span::from(buttonize(&text.into())).style(theme.of(&[Themed::Action]));
-        }
+        Button::Other => return atoms::action(palette, &text.into(), false),
     };
 
-    let style = match greeter.mode == relevant_mode {
-        true => theme
-            .of(&[Themed::ActionButton])
-            .add_modifier(Modifier::REVERSED),
-        false => theme.of(&[Themed::Action]),
-    };
-
-    Span::from(buttonize(&text.into())).style(style)
+    atoms::action(palette, &text.into(), greeter.mode == relevant_mode)
 }
 
-fn prompt_value<'s, S>(theme: &Theme, text: Option<S>) -> Span<'s>
+fn prompt_value<S>(palette: &Palette, text: Option<S>) -> Span<'static>
 where
     S: Into<String>,
 {
-    match text {
-        Some(text) => Span::styled(
-            text.into(),
-            theme.of(&[Themed::Prompt]).add_modifier(Modifier::BOLD),
-        ),
-        None => Span::from(""),
-    }
+    atoms::prompt(palette, text)
 }
 
-fn themed_text<'s, S>(theme: &Theme, text: S) -> Span<'s>
+fn themed_text<S>(palette: &Palette, text: S) -> Span<'static>
 where
     S: Into<String>,
 {
-    Span::styled(text.into(), theme.of(&[Themed::Text]))
+    atoms::text(palette, text)
 }
 
 #[cfg(test)]

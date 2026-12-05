@@ -1,5 +1,5 @@
 [workspace]
-members = ["libratgreet", "ratgreet", "tests"]
+members = ["libratgreet", "ratgreet-tui-ui", "ratgreet", "tests"]
 resolver = "3"
 
 [workspace.package]

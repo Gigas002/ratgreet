@@ -20,7 +20,7 @@ flowchart TD
         ratgreet[ratgreet]
     end
     subgraph l1 [Design system: no domain logic]
-        ratgreet_tui_ui[ratgreet-tui-ui: planned]
+        ratgreet_tui_ui[ratgreet-tui-ui]
     end
     subgraph l2 [Domain and use cases]
         libratgreet[libratgreet]
@@ -62,7 +62,7 @@ flowchart TD
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
 | `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless | the terminal, ratatui |
-| `ratgreet-tui-ui` (planned) | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
+| `ratgreet-tui-ui` | Design system | The terminal's look: `tokens/` (colors, the palette of roles), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets (today `ui/`, `theme/`, `color/`) | greetd code |
 | `ratgreet-tests` | Tests | Shared test fixtures and the end-to-end tests (`tests/`) | production code |
 

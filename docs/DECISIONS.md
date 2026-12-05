@@ -78,3 +78,12 @@ Keys the greeter doesn't use become `KeyCode::Other`, which it ignores as before
 is, with its safety argument. **Why**: that one call needs it; denying still makes every
 new use a visible, reviewed exception.
 
+### The palette's roles
+
+**Decision**: `ratgreet-tui-ui` holds a `Palette`, one optional color per role (the
+theme's ten), with the fallbacks the theme always had (time and greeting from text,
+titles from borders, keys from actions); the container's color is a background, the
+others foregrounds. The theme file's names stay as they are. **Why**: the look's values
+belong to the design system (§4.1), the file format to the binary. **Alternatives**:
+parsing the theme in the design system (it would know the file format).
+

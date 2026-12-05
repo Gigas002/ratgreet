@@ -3,15 +3,14 @@ use std::error::Error;
 use ratatui::{
     layout::{Alignment, Constraint, Direction, Layout, Rect},
     text::Span,
-    widgets::{Block, BorderType, Borders, Paragraph},
+    widgets::Paragraph,
+};
+use ratgreet_tui_ui::{
+    molecules::panel::panel,
+    tokens::palette::{Palette, Role},
 };
 
-use crate::ui::{
-    Frame,
-    common::style::{Theme, Themed},
-    prompt_value, strings, themed_text,
-    util::*,
-};
+use crate::ui::{Frame, prompt_value, strings, themed_text, util::*};
 use libratgreet::{
     greeter::{GreetAlign, Greeter, Mode, SecretDisplay},
     info::get_hostname,
@@ -23,7 +22,7 @@ const ANSWER_INDEX: usize = 3;
 
 pub fn draw(
     greeter: &mut Greeter,
-    theme: &Theme,
+    palette: &Palette,
     f: &mut Frame,
 ) -> Result<(u16, u16), Box<dyn Error>> {
     let size = f.area();
@@ -45,18 +44,12 @@ pub fn draw(
         height.saturating_sub(2 * container_padding),
     );
 
-    let hostname = Span::from(titleize(&strings::title_authenticate(&get_hostname())));
-    let block = Block::default()
-        .title(hostname)
-        .title_style(theme.of(&[Themed::Title]))
-        .style(theme.of(&[Themed::Container]))
-        .borders(Borders::ALL)
-        .border_type(BorderType::Plain)
-        .border_style(theme.of(&[Themed::Border]));
+    let title = strings::title_authenticate(&get_hostname());
+    let block = panel(palette, Some(&title));
 
     f.render_widget(block, container);
 
-    let (message, message_height) = get_message_height(greeter, theme, container_padding, 1);
+    let (message, message_height) = get_message_height(greeter, palette, container_padding, 1);
     let (greeting, greeting_height) = get_greeting_height(greeter, container_padding, 0);
 
     let should_display_answer = greeter.mode == Mode::Password;
@@ -81,17 +74,17 @@ pub fn draw(
     if let Some(greeting) = greeting {
         let greeting_label = greeting
             .alignment(greeting_alignment)
-            .style(theme.of(&[Themed::Greet]));
+            .style(palette.style(Role::Greet));
 
         f.render_widget(greeting_label, chunks[GREETING_INDEX]);
     }
 
-    let username_text = prompt_value(theme, Some(strings::get("username")));
+    let username_text = prompt_value(palette, Some(strings::get("username")));
     let username_label = Paragraph::new(username_text);
 
     let username = greeter.username.get();
     let username_value_text = Span::from(username);
-    let username_value = Paragraph::new(username_value_text).style(theme.of(&[Themed::Input]));
+    let username_value = Paragraph::new(username_value_text).style(palette.style(Role::Input));
 
     match greeter.mode {
         Mode::Username | Mode::Password | Mode::Action => {
@@ -108,9 +101,9 @@ pub fn draw(
             );
 
             let answer_text = if greeter.working {
-                themed_text(theme, strings::get("wait"))
+                themed_text(palette, strings::get("wait"))
             } else {
-                prompt_value(theme, greeter.prompt.as_ref())
+                prompt_value(palette, greeter.prompt.as_ref())
             };
 
             let answer_label = Paragraph::new(answer_text);
@@ -133,7 +126,7 @@ pub fn draw(
 
                     let answer_value_text = Span::from(value);
                     let answer_value =
-                        Paragraph::new(answer_value_text).style(theme.of(&[Themed::Input]));
+                        Paragraph::new(answer_value_text).style(palette.style(Role::Input));
 
                     f.render_widget(
                         answer_value,

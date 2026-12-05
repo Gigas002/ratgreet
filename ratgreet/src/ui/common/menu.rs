@@ -1,18 +1,10 @@
 use std::error::Error;
 
 use libratgreet::{Greeter, model::menu::MenuItem};
-use ratatui::{
-    prelude::Rect,
-    style::Modifier,
-    text::Span,
-    widgets::{Block, BorderType, Borders, Paragraph},
-};
+use ratatui::{prelude::Rect, widgets::Paragraph};
+use ratgreet_tui_ui::{atoms, molecules::panel::panel, tokens::palette::Palette};
 
-use crate::ui::{
-    Frame,
-    common::style::{Theme, Themed},
-    util::{get_rect_bounds, titleize},
-};
+use crate::ui::{Frame, util::get_rect_bounds};
 
 /// Draws a menu.
 pub trait DrawMenu {
@@ -20,7 +12,7 @@ pub trait DrawMenu {
     fn draw(
         &self,
         greeter: &Greeter,
-        theme: &Theme,
+        palette: &Palette,
         f: &mut Frame,
     ) -> Result<(u16, u16), Box<dyn Error>>;
 }
@@ -32,7 +24,7 @@ where
     fn draw(
         &self,
         greeter: &Greeter,
-        theme: &Theme,
+        palette: &Palette,
         f: &mut Frame,
     ) -> Result<(u16, u16), Box<dyn Error>> {
         let size = f.area();
@@ -40,21 +32,14 @@ where
 
         let container = Rect::new(x, y, width, height);
 
-        let title = Span::from(titleize(&self.title));
-        let block = Block::default()
-            .title(title)
-            .title_style(theme.of(&[Themed::Title]))
-            .style(theme.of(&[Themed::Container]))
-            .borders(Borders::ALL)
-            .border_type(BorderType::Plain)
-            .border_style(theme.of(&[Themed::Border]));
+        let block = panel(palette, Some(&self.title));
 
         for (index, option) in self.options.iter().enumerate() {
             let name = option.format();
             let name = format!("{:1$}", name, (greeter.width() as usize).saturating_sub(4));
 
             let frame = Rect::new(x + 2, y + 2 + index as u16, width.saturating_sub(4), 1);
-            let option_text = menu_option_span(theme, self.selected == index, name);
+            let option_text = atoms::menu_entry(palette, name, self.selected == index);
             let option = Paragraph::new(option_text);
 
             f.render_widget(option, frame);
@@ -63,18 +48,5 @@ where
         f.render_widget(block, container);
 
         Ok((1, 1))
-    }
-}
-
-fn menu_option_span<'g, S>(theme: &Theme, selected: bool, name: S) -> Span<'g>
-where
-    S: Into<String>,
-{
-    let style = theme.of(&[Themed::Text]);
-
-    if selected {
-        Span::styled(name.into(), style.add_modifier(Modifier::REVERSED))
-    } else {
-        Span::styled(name.into(), style)
     }
 }

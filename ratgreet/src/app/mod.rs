@@ -17,7 +17,8 @@ use tokio::sync::RwLock;
 #[cfg(all(not(test), not(feature = "test-harness")))]
 use ratatui::crossterm::terminal::{EnterAlternateScreen, enable_raw_mode};
 
-use crate::ui::{common::style::Theme, input::Events};
+use crate::ui::input::Events;
+use ratgreet_tui_ui::tokens::palette::Palette;
 
 mod greeter_init;
 
@@ -65,7 +66,7 @@ pub fn prepare_terminal() -> io::Result<()> {
 pub async fn run<B>(
     backend: B,
     greeter: Greeter,
-    theme: Theme,
+    palette: Palette,
     mut events: Events,
 ) -> Result<(), Box<dyn Error>>
 where
@@ -104,7 +105,9 @@ where
         }
 
         match events.next().await {
-            Some(Event::Render) => crate::ui::draw(greeter.clone(), &theme, &mut terminal).await?,
+            Some(Event::Render) => {
+                crate::ui::draw(greeter.clone(), &palette, &mut terminal).await?
+            }
             Some(Event::Key(key)) => keyboard::handle(greeter.clone(), key, ipc.clone()).await?,
 
             Some(Event::Exit(status)) => {

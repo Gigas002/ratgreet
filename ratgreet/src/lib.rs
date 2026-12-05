@@ -3,7 +3,6 @@
 /// Starting the greeter and its loop.
 pub mod app;
 pub mod cli;
-pub mod color;
 pub mod config;
 /// Logging to a file.
 pub mod logger;

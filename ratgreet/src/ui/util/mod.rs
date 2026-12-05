@@ -5,15 +5,7 @@ use ratatui::{
 
 use libratgreet::{Greeter, greeter::Mode};
 
-use crate::ui::common::style::{Theme, Themed};
-
-pub fn titleize(message: &str) -> String {
-    format!(" {message} ")
-}
-
-pub fn buttonize(message: &str) -> String {
-    format!(" {message}")
-}
+use ratgreet_tui_ui::tokens::palette::{Palette, Role};
 
 // Determinew whether the cursor should be shown or hidden from the current
 // mode and configuration. Usually, we will show the cursor only when expecting
@@ -138,7 +130,7 @@ pub fn get_greeting_height(
 
 pub fn get_message_height<'a>(
     greeter: &'a Greeter,
-    theme: &'a Theme,
+    palette: &'a Palette,
     padding: u16,
     fallback: u16,
 ) -> (Option<Paragraph<'a>>, u16) {
@@ -146,7 +138,7 @@ pub fn get_message_height<'a>(
         let width = greeter.width();
         let paragraph = Paragraph::new(message.trim_end())
             .wrap(Wrap { trim: true })
-            .style(theme.of(&[Themed::Text]));
+            .style(palette.style(Role::Text));
         let height = paragraph.line_count(width.saturating_sub(4));
 
         (Some(paragraph), height as u16 + padding)

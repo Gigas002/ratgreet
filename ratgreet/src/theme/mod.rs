@@ -9,7 +9,10 @@ use std::{
 use ratatui::style::Color;
 use serde::{Deserialize, Serialize};
 
-use crate::{color::parse_css_color, ui::common::style::Theme};
+use ratgreet_tui_ui::tokens::{
+    color,
+    palette::{Palette, Role},
+};
 
 #[cfg(test)]
 mod tests;
@@ -356,38 +359,37 @@ impl ThemeFile {
         Ok(())
     }
 
-    /// Builds a UI [`Theme`] from semantic color roles (same inheritance as inline `--theme`).
-    pub fn to_ui_theme(&self) -> Result<Theme, ThemeError> {
-        let mut spec = String::new();
+    /// The [`Palette`] of the colors set.
+    ///
+    /// # Errors
+    ///
+    /// [`ThemeError::InvalidColor`] for a color that doesn't parse.
+    pub fn to_palette(&self) -> Result<Palette, ThemeError> {
+        let mut colors = vec![];
 
-        for (key, value) in [
-            ("container", &self.colors.container),
-            ("time", &self.colors.time),
-            ("text", &self.colors.text),
-            ("border", &self.colors.border),
-            ("title", &self.colors.title),
-            ("greet", &self.colors.greet),
-            ("prompt", &self.colors.prompt),
-            ("input", &self.colors.input),
-            ("action", &self.colors.action),
-            ("button", &self.colors.button),
+        for (role, key, value) in [
+            (Role::Container, "container", &self.colors.container),
+            (Role::Time, "time", &self.colors.time),
+            (Role::Text, "text", &self.colors.text),
+            (Role::Border, "border", &self.colors.border),
+            (Role::Title, "title", &self.colors.title),
+            (Role::Greet, "greet", &self.colors.greet),
+            (Role::Prompt, "prompt", &self.colors.prompt),
+            (Role::Input, "input", &self.colors.input),
+            (Role::Action, "action", &self.colors.action),
+            (Role::Button, "button", &self.colors.button),
         ] {
             if let Some(value) = value {
-                if !spec.is_empty() {
-                    spec.push(';');
-                }
-                spec.push_str(key);
-                spec.push('=');
-                spec.push_str(value);
+                colors.push((role, parse_color(key, value)?));
             }
         }
 
-        Ok(Theme::parse(&spec))
+        Ok(Palette::new(&colors))
     }
 }
 
 fn parse_color(name: &str, value: &str) -> Result<Color, ThemeError> {
-    parse_css_color(value).map_err(|_| ThemeError::InvalidColor {
+    color::parse(value).map_err(|_| ThemeError::InvalidColor {
         name: name.to_string(),
         value: value.to_string(),
     })

@@ -3,21 +3,20 @@ use std::error::Error;
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     text::Span,
-    widgets::{Block, BorderType, Borders, Paragraph},
+    widgets::Paragraph,
+};
+use ratgreet_tui_ui::{
+    molecules::panel::panel,
+    tokens::palette::{Palette, Role},
 };
 
 use libratgreet::Greeter;
 
-use crate::ui::{
-    Frame,
-    common::style::{Theme, Themed},
-    prompt_value, strings,
-    util::*,
-};
+use crate::ui::{Frame, prompt_value, strings, util::*};
 
 pub fn draw(
     greeter: &mut Greeter,
-    theme: &Theme,
+    palette: &Palette,
     f: &mut Frame,
 ) -> Result<(u16, u16), Box<dyn Error>> {
     let size = f.area();
@@ -33,13 +32,7 @@ pub fn draw(
         height.saturating_sub(container_padding),
     );
 
-    let block = Block::default()
-        .title(titleize(&strings::get("title_command")))
-        .title_style(theme.of(&[Themed::Title]))
-        .style(theme.of(&[Themed::Container]))
-        .borders(Borders::ALL)
-        .border_type(BorderType::Plain)
-        .border_style(theme.of(&[Themed::Border]));
+    let block = panel(palette, Some(&strings::get("title_command")));
 
     f.render_widget(block, container);
 
@@ -53,10 +46,10 @@ pub fn draw(
         .split(frame);
     let cursor = chunks[0];
 
-    let command_label_text = prompt_value(theme, Some(strings::get("new_command")));
-    let command_label = Paragraph::new(command_label_text).style(theme.of(&[Themed::Prompt]));
+    let command_label_text = prompt_value(palette, Some(strings::get("new_command")));
+    let command_label = Paragraph::new(command_label_text).style(palette.style(Role::Prompt));
     let command_value_text = Span::from(&greeter.buffer);
-    let command_value = Paragraph::new(command_value_text).style(theme.of(&[Themed::Input]));
+    let command_value = Paragraph::new(command_value_text).style(palette.style(Role::Input));
 
     f.render_widget(command_label, chunks[0]);
     f.render_widget(

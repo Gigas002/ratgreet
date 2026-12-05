@@ -9,8 +9,7 @@ May depend on: `libratgreet`, `ratgreet-tui-ui`; restricted libraries: `clap`, `
 
 | Module | What |
 | ------ | ---- |
-| `cli`, `config`, `theme`, `settings` | The flags, the files, and the settings resolved from them |
+| `cli`, `config`, `theme`, `settings` | The flags, the files, and the settings resolved from them; `theme` builds the `Palette` |
 | `logger` | Logging to a file |
-| `ui` | Drawing the greeter; `ui::input`: reading the terminal's keys |
+| `ui` | Drawing the greeter with `ratgreet-tui-ui`; `ui::input`: reading the terminal's keys |
 | `app` | Terminal setup and restore, connecting to greetd, the loop |
-| `color` | Theme colors |

@@ -38,7 +38,7 @@ async fn main() {
         process::exit(1);
     }
 
-    let theme = settings.theme.clone();
+    let theme = settings.palette.clone();
     let backend = CrosstermBackend::new(io::stdout());
     let events = Events::new().await;
     let greeter = match app::init_greeter(events.sender(), &settings).await {

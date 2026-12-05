@@ -2,10 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
+use ratgreet_tui_ui::tokens::palette::Palette;
+
 use crate::{
     config::{self, Config, ConfigError, LogLevel},
     theme::{self, GreetAlign, ThemeError, ThemeFile},
-    ui::common::style::Theme,
 };
 
 #[cfg(test)]
@@ -47,7 +48,7 @@ pub struct Settings {
     /// Power commands.
     pub power: PowerSettings,
     /// The colors.
-    pub theme: Theme,
+    pub palette: Palette,
     /// The config file read, if any.
     pub config_path: Option<PathBuf>,
     /// The theme file read, if any.
@@ -172,19 +173,19 @@ impl Settings {
         let mut warnings = Vec::new();
         let config = config::load_layered_reporting(cli.config.as_deref(), &mut warnings);
         let theme_file = theme::load_layered_reporting(cli.theme.as_deref(), &mut warnings);
-        let theme = theme_file.to_ui_theme().unwrap_or_else(|err| {
+        let palette = theme_file.to_palette().unwrap_or_else(|err| {
             warnings.push(format!(
                 "theme conversion failed ({err}); using built-in defaults"
             ));
             theme::ThemeFile::default()
-                .to_ui_theme()
+                .to_palette()
                 .expect("default theme is always valid")
         });
 
         let config_path = resolved_config_path(cli.config.as_deref());
         let theme_path = resolved_theme_path(cli.theme.as_deref());
 
-        let mut settings = Self::from_layers(config, theme_file, theme, config_path, theme_path);
+        let mut settings = Self::from_layers(config, theme_file, palette, config_path, theme_path);
         settings.warnings = warnings;
         settings.apply_cli(cli);
         Ok(settings)
@@ -193,7 +194,7 @@ impl Settings {
     fn from_layers(
         config: Config,
         theme_file: ThemeFile,
-        theme: Theme,
+        palette: Palette,
         config_path: Option<PathBuf>,
         theme_path: Option<PathBuf>,
     ) -> Self {
@@ -254,7 +255,7 @@ impl Settings {
                 reboot: config.power.reboot,
                 setsid: !config.power.no_setsid,
             },
-            theme,
+            palette,
             config_path,
             theme_path,
             warnings: Vec::new(),

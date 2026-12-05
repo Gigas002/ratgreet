@@ -7,7 +7,9 @@ use libratgreet::{
 use ratatui::{Terminal, backend::TestBackend};
 use tokio::sync::RwLock;
 
-use super::{common::style::Theme, draw};
+use ratgreet_tui_ui::tokens::palette::Palette;
+
+use super::draw;
 
 const MODES: [Mode; 7] = [
     Mode::Username,
@@ -63,7 +65,7 @@ fn drawing_never_panics() {
         .enable_all()
         .build()
         .unwrap();
-    let theme = Theme::default();
+    let theme = Palette::default();
     let mut failures = Vec::new();
 
     let previous_hook = std::panic::take_hook();
@@ -121,7 +123,7 @@ fn processing_fits_a_narrow_terminal() {
     let greeter = Arc::new(RwLock::new(greeter(Mode::Processing, 100, 0, false)));
     let mut terminal = Terminal::new(TestBackend::new(80, 25)).unwrap();
     runtime
-        .block_on(draw(greeter, &Theme::default(), &mut terminal))
+        .block_on(draw(greeter, &Palette::default(), &mut terminal))
         .unwrap();
     let screen: String = terminal
         .backend()

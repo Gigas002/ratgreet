@@ -17,6 +17,7 @@ test-harness = []
 
 [dependencies]
 libratgreet = { path = "../libratgreet" }
+ratgreet-tui-ui = { path = "../ratgreet-tui-ui" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_ignored = "0.1"

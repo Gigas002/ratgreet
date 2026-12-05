@@ -17,8 +17,8 @@ fn parse_example_theme() {
 #[test]
 fn example_theme_converts_to_ui_theme() {
     let theme = parse(EXAMPLE_THEME).unwrap();
-    let ui = theme.to_ui_theme().unwrap();
-    let style = ui.of(&[crate::ui::common::style::Themed::Container]);
+    let ui = theme.to_palette().unwrap();
+    let style = ui.style(ratgreet_tui_ui::tokens::palette::Role::Container);
     assert!(style.bg.is_some());
 }
 
@@ -31,8 +31,8 @@ container = "#ffffff00"
 "##,
     )
     .unwrap();
-    let ui = theme.to_ui_theme().unwrap();
-    let style = ui.of(&[crate::ui::common::style::Themed::Container]);
+    let ui = theme.to_palette().unwrap();
+    let style = ui.style(ratgreet_tui_ui::tokens::palette::Role::Container);
     assert_eq!(style.bg, Some(ratatui::style::Color::Rgb(255, 255, 255)));
 }
 
@@ -65,7 +65,7 @@ greeting = "hi"
 fn example_theme_file_on_disk() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/theme.toml");
     let theme = load(&path).unwrap();
-    theme.to_ui_theme().unwrap();
+    theme.to_palette().unwrap();
 }
 
 #[test]
