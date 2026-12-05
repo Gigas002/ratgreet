@@ -1,5 +1,5 @@
 use libgreetd_stub::SessionOptions;
-use ratatui::crossterm::event::{KeyCode, KeyModifiers};
+use libratgreet::key::{KeyCode, Modifiers};
 
 use super::common::IntegrationRunner;
 
@@ -21,33 +21,27 @@ async fn keyboard_movement() {
             for char in "apognu".chars() {
                 runner.send_key(KeyCode::Char(char)).await;
             }
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("Username: apognu"));
+            runner.expect_on_screen("Username: apognu").await;
 
             runner.send_key(KeyCode::Left).await;
             runner.send_key(KeyCode::Char('l')).await;
             runner.send_key(KeyCode::Right).await;
             runner.send_key(KeyCode::Char('r')).await;
             runner
-                .send_modified_key(KeyCode::Char('a'), KeyModifiers::CONTROL)
+                .send_modified_key(KeyCode::Char('a'), Modifiers::CONTROL)
                 .await;
             runner.send_key(KeyCode::Char('a')).await;
             runner
-                .send_modified_key(KeyCode::Char('e'), KeyModifiers::CONTROL)
+                .send_modified_key(KeyCode::Char('e'), Modifiers::CONTROL)
                 .await;
             runner.send_key(KeyCode::Char('e')).await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("Username: aapognlure"));
+            runner.expect_on_screen("Username: aapognlure").await;
 
             runner.send_key(KeyCode::Left).await;
             runner
-                .send_modified_key(KeyCode::Char('u'), KeyModifiers::CONTROL)
+                .send_modified_key(KeyCode::Char('u'), Modifiers::CONTROL)
                 .await;
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("Username:      "));
+            runner.expect_on_screen("Username:      ").await;
         }
     });
 

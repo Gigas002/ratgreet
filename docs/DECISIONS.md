@@ -1,0 +1,100 @@
+# Decisions
+
+Why ratgreet is the way it is. One entry per decision: dependencies above all
+(ARCHITECTURE.md §10.2), but also layouts, formats and trade-offs a newcomer would
+question. Newest last. When a decision is reversed, add a new entry and point the old one
+to it; don't delete history.
+
+Format:
+
+```markdown
+## <YYYY-MM-DD> <short title>
+
+**Decision**: <what>. **Why**: <the reason, the constraint>. **Alternatives**: <what else
+was considered, and why not>. **Cost**: <weight, binary size, lock-in>, if any.
+```
+
+---
+
+## 2026-12-05 The target architecture, from the rust template
+
+### Layers and crate rules
+
+**Decision** (the user, through the QA selector): ratgreet follows the rust template's
+layers (ARCHITECTURE.md §1.1): `libratgreet` holds the domain and the use cases together
+(one frontend shares them, so a separate use-case crate would add nothing yet); the look
+is the design system `ratgreet-tui-ui`. The crate rules are [CRATES.md](CRATES.md),
+checked by the template's `scripts/check_crates.py`; the crates stay at the repository
+root and keep their names. **Why**: the frontends only read input and draw, so behavior
+is the same everywhere and tested without a UI; the compiler enforces the boundaries.
+**Alternatives**: moving every crate into `crates/` (path churn for CI and packaging), a
+use-case crate in every repository (busywork for one frontend). **Cost**: the refactor in
+ARCHITECTURE.md §0.
+
+### UI: design system, screens as state + view model + view
+
+**Decision** (the user): the UI's look lives in its own design system crate (tokens, atoms,
+molecules; plain values, no domain), and each screen is state, a pure view model and a pure
+view; widgets are props and render (ARCHITECTURE.md §4.1). **Why**: what a screen says is
+tested without a terminal, its layout from a view model built by hand; the look is set in
+one place. **Alternatives**: a design-system module inside the frontend (nothing stops
+domain types leaking in), draw functions reading state directly (every test through the
+screen).
+
+### Fakes at ports, no mock library
+
+**Decision**: what tests can't use for real (time, input, a terminal, a service) sits behind
+a port with a hand-written fake (ARCHITECTURE.md §7.7). **Why**: mocks pin how code works
+inside and break on every refactor; fakes are asserted on results.
+
+### Questions through the QA selector, up front
+
+**Decision** (the user): agents ask every open question before a job, in the question
+selector, each option with its pros and cons, the recommended one first (AGENTS.md rule
+9); a point enters the docs only once agreed there (rule 12). **Why**: the user decides
+what matters once, with the trade-offs in view, instead of finding a guess in the code.
+
+### Dependabot: one grouped pull request
+
+**Decision** (the user): dependabot groups every Cargo update, majors included, into one
+weekly pull request, and every GitHub Actions update into another. **Why**: one pull
+request a week to review, and the lockfile moves as a whole. **Alternatives**: majors in
+pull requests of their own (more pull requests). **Cost**: a major that breaks the build
+holds the whole group until it's fixed in that pull request.
+
+## 2026-12-05 The migration
+
+### libratgreet's own keys
+
+**Decision**: libratgreet takes keys as `key::Key`, a code and a set of modifiers matched
+exactly as crossterm's were; the binary reads the terminal and converts. **Why**: the
+domain must not depend on a terminal library (CRATES.md), and the key handler's tests
+need no terminal. **Alternatives**: keeping crossterm's type (libratgreet keeps ratatui).
+Keys the greeter doesn't use become `KeyCode::Other`, which it ignores as before.
+
+### `unsafe` is denied, not forbidden
+
+**Decision**: the workspace denies `unsafe_code`; the caps-lock ioctl allows it where it
+is, with its safety argument. **Why**: that one call needs it; denying still makes every
+new use a visible, reviewed exception.
+
+### The palette's roles
+
+**Decision**: `ratgreet-tui-ui` holds a `Palette`, one optional color per role (the
+theme's ten), with the fallbacks the theme always had (time and greeting from text,
+titles from borders, keys from actions); the container's color is a background, the
+others foregrounds. The theme file's names stay as they are. **Why**: the look's values
+belong to the design system (§4.1), the file format to the binary. **Alternatives**:
+parsing the theme in the design system (it would know the file format).
+
+### The loop's ports
+
+**Decision**: `ui::run` takes an inbox of events (the key reader and greetd's handler
+send to it), the ratatui terminal, a `Clock` for the time line and a `Console` for caps
+lock and the terminal's modes (leaving the alternate screen and raw mode, clearing it
+after a login). The screen's look is `Options`, resolved once from the settings; the view
+model is built from the `Greeter`, the options, the time and caps lock. **Why**: with
+these the end-to-end tests run the same loop as the binary, and the `test-harness`
+feature, which switched production code off and once shipped in a release build, goes.
+**Alternatives**: a `Events` struct owning the reader (the tests could not replace it
+without a feature); reading caps lock inside the view (the view would do IO).

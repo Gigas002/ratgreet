@@ -29,7 +29,7 @@ The project was renamed **tuigreet → ratgreet** (binary, crates, config paths 
 
 ### Run locally (normal terminal)
 
-The binary needs **`GREETD_SOCK`**. Use [greetd-stub](https://github.com/apognu/greetd-stub) — **do not** build with `test-harness` (that mode is for automated tests only).
+The binary needs **`GREETD_SOCK`**. Use [greetd-stub](https://github.com/apognu/greetd-stub).
 
 **Terminal 1:**
 
@@ -53,5 +53,3 @@ GREETD_SOCK=/tmp/greetd.sock cargo run -p ratgreet -- \
 With `--debug`, ratgreet logs to `/var/log/ratgreet/ratgreet.log` (or `--debug FILE`, `[logging].file`). The greeter user can't create that directory: packages install [`dist/tmpfiles.conf`](dist/tmpfiles.conf) as `/usr/lib/tmpfiles.d/ratgreet.conf`, which creates it owned by `greeter` (change the user if your greetd runs the greeter as someone else). Without a writable log file, `--debug` logs nothing.
 
 Debug builds run `true` after login; release builds need `[session] cmd` in config when you add one. See [`examples/cli.md`](examples/cli.md).
-
-The `test-harness` Cargo feature is enabled only by the `ratgreet-tests` crate for in-memory integration tests — not for packagers or manual runs. A binary built by `cargo test` carries it and refuses to start; package the one from `cargo build --release`.

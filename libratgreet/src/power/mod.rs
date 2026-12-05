@@ -4,13 +4,17 @@ use tokio::{process::Command, sync::RwLock};
 
 use crate::{Greeter, Mode, event::Event, model::power_item::Power, strings};
 
+/// A power action.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum PowerOption {
+    /// Shut down.
     #[default]
     Shutdown,
+    /// Reboot.
     Reboot,
 }
 
+/// Sends the command for `option` to the loop to run.
 pub async fn power(greeter: &mut Greeter, option: PowerOption) {
     let command = match greeter
         .powers
@@ -68,11 +72,15 @@ pub async fn power(greeter: &mut Greeter, option: PowerOption) {
     }
 }
 
+/// What the screen does after a power command.
 pub enum PowerPostAction {
+    /// Nothing.
     Noop,
+    /// Clear it and leave: the machine is going down.
     ClearScreen,
 }
 
+/// Runs `command`, showing the processing panel meanwhile.
 pub async fn run(greeter: &Arc<RwLock<Greeter>>, mut command: Command) -> PowerPostAction {
     tracing::info!("executing power command: {:?}", command);
 

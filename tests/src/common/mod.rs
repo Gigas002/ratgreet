@@ -9,8 +9,8 @@ use std::{
 };
 
 use libgreetd_stub::SessionOptions;
+use libratgreet::key::{Key, KeyCode, Modifiers};
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use tempfile::NamedTempFile;
 use tokio::{
     sync::{
@@ -21,14 +21,34 @@ use tokio::{
 };
 
 use libratgreet::{
-    event::{Event, Events},
-    greeter::Greeter,
-    model::sessions::SessionSource,
+    clock::SystemClock, event::Event, greeter::Greeter, model::sessions::SessionSource,
 };
+use ratatui::Terminal;
 use ratgreet::{
-    app::{self, init_greeter},
+    app::init_greeter,
+    screens::greeter::Options,
     settings::{CliOverrides, Settings},
+    ui::{self, Console, Ports},
 };
+
+/// A console with caps lock off whose modes change nothing.
+struct FakeConsole;
+
+impl Console for FakeConsole {
+    fn caps_lock(&self) -> bool {
+        false
+    }
+
+    fn clear_screen(&mut self) {}
+
+    fn leave_alternate_screen(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+
+    fn disable_raw_mode(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
 
 pub(super) use self::{
     backend::{TestBackend, output},
@@ -75,8 +95,22 @@ impl IntegrationRunner {
         let socket = NamedTempFile::new().unwrap().into_temp_path().to_path_buf();
 
         let (backend, buffer, tick) = TestBackend::new(size.0, size.1);
-        let events = Events::new().await;
-        let sender = events.sender();
+        let (sender, inbox) = tokio::sync::mpsc::channel(10);
+
+        // The key reader's redraw, every frame; the keys come from the tests.
+        tokio::task::spawn({
+            let sender = sender.clone();
+
+            async move {
+                let mut frames = tokio::time::interval(Duration::from_secs_f64(1.0 / 2.0));
+                loop {
+                    frames.tick().await;
+                    if sender.send(Event::Render).await.is_err() {
+                        return;
+                    }
+                }
+            }
+        });
 
         let server = tokio::task::spawn({
             let socket = socket.clone();
@@ -95,10 +129,12 @@ impl IntegrationRunner {
             ..CliOverrides::default()
         })
         .expect("integration config must load");
-        let theme = settings.theme.clone();
+        let palette = settings.palette.clone();
+        let options = Options::from_settings(&settings);
+        let events = sender.clone();
 
         let client = tokio::task::spawn(async move {
-            let mut greeter = init_greeter(events.sender(), &settings)
+            let mut greeter = init_greeter(events.clone(), &settings, None)
                 .await
                 .expect("greeter starts");
             greeter.session_source = SessionSource::Command("uname".to_string());
@@ -109,10 +145,18 @@ impl IntegrationRunner {
 
             greeter.logfile = "/tmp/ratgreet.log".to_string();
             greeter.socket = socket.to_str().unwrap().to_string();
-            greeter.events = Some(events.sender());
+            greeter.events = Some(events);
             greeter.connect().await.expect("greetd stub listens");
 
-            let _ = app::run(backend, greeter, theme, events).await;
+            let mut terminal = Terminal::new(backend).expect("the test terminal");
+            let clock = SystemClock;
+            let ports = Ports {
+                inbox,
+                terminal: &mut terminal,
+                clock: &clock,
+                console: &mut FakeConsole,
+            };
+            let _ = ui::run(greeter, &options, &palette, ports).await;
         });
 
         IntegrationRunner(Arc::new(RwLock::new(_IntegrationRunner {
@@ -153,7 +197,7 @@ impl IntegrationRunner {
         };
 
         tokio::select! {
-          _ = tokio::time::sleep(Duration::from_secs(5)) => {},
+          _ = tokio::time::sleep(Duration::from_secs(5)) => panic!("the test's keys and checks did not finish in 5 seconds"),
           _ = server => {}
           _ = client => {},
           ret = events => rethrow(ret),
@@ -171,23 +215,43 @@ impl IntegrationRunner {
         }
     }
 
+    /// Waits until `needle` is on screen; panics with the screen if it isn't within a
+    /// few frames. The loop handles keys and greetd's answers between redraws, so the
+    /// next frame may not show them yet.
+    #[allow(unused)]
+    pub async fn expect_on_screen(&mut self, needle: &str) {
+        for _ in 0..FRAMES {
+            if output(&self.0.read().await.buffer).contains(needle) {
+                return;
+            }
+
+            self.wait_for_render().await;
+        }
+
+        let screen = output(&self.0.read().await.buffer);
+        assert!(
+            screen.contains(needle),
+            "{needle:?} is not on screen:\n{screen}"
+        );
+    }
+
     #[allow(unused, unused_must_use)]
     pub async fn send_key(&self, key: KeyCode) {
         self.0
             .write()
             .await
             .sender
-            .send(Event::Key(KeyEvent::new(key, KeyModifiers::empty())))
+            .send(Event::Key(Key::new(key)))
             .await;
     }
 
     #[allow(unused, unused_must_use)]
-    pub async fn send_modified_key(&self, key: KeyCode, modifiers: KeyModifiers) {
+    pub async fn send_modified_key(&self, key: KeyCode, modifiers: Modifiers) {
         self.0
             .write()
             .await
             .sender
-            .send(Event::Key(KeyEvent::new(key, modifiers)))
+            .send(Event::Key(Key::with(key, modifiers)))
             .await;
     }
 
@@ -198,10 +262,7 @@ impl IntegrationRunner {
                 .write()
                 .await
                 .sender
-                .send(Event::Key(KeyEvent::new(
-                    KeyCode::Char(char),
-                    KeyModifiers::empty(),
-                )))
+                .send(Event::Key(Key::new(KeyCode::Char(char))))
                 .await;
         }
 
@@ -209,10 +270,7 @@ impl IntegrationRunner {
             .write()
             .await
             .sender
-            .send(Event::Key(KeyEvent::new(
-                KeyCode::Enter,
-                KeyModifiers::empty(),
-            )))
+            .send(Event::Key(Key::new(KeyCode::Enter)))
             .await;
     }
 
@@ -225,6 +283,10 @@ impl IntegrationRunner {
         Output(output(&self.0.read().await.buffer))
     }
 }
+
+/// How many frames [`IntegrationRunner::expect_on_screen`] waits: about 3 seconds at the
+/// redraw rate, within the 5 seconds a test runs.
+const FRAMES: usize = 6;
 
 fn rethrow(result: Result<(), JoinError>) {
     if let Err(err) = result

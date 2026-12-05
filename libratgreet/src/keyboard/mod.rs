@@ -1,13 +1,13 @@
 use std::{error::Error, sync::Arc};
 
 use greetd_ipc::Request;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use tokio::sync::RwLock;
 use zeroize::Zeroize;
 
 use crate::{
     Greeter, Mode,
     ipc::Ipc,
+    key::{Key, KeyCode, Modifiers},
     model::{
         masked::MaskedString,
         sessions::{Session, SessionSource},
@@ -15,15 +15,14 @@ use crate::{
     power::power,
 };
 
-// Act on keyboard events.
-//
-// This function will be called whenever a keyboard event was captured by the
-// application. It takes a reference to the `Greeter` so it can be aware of the
-// current state of the application and act accordingly; It also receives the
-// `Ipc` interface so it is able to interact with `greetd` if necessary.
+/// Applies `input` to `greeter`, queuing requests to greetd on `ipc`.
+///
+/// # Errors
+///
+/// When a reset can't reconnect to greetd.
 pub async fn handle(
     greeter: Arc<RwLock<Greeter>>,
-    input: KeyEvent,
+    input: Key,
     ipc: Ipc,
 ) -> Result<(), Box<dyn Error>> {
     let mut greeter = greeter.write().await;
@@ -34,9 +33,9 @@ pub async fn handle(
 
     match input {
         // ^U should erase the current buffer.
-        KeyEvent {
+        Key {
             code: KeyCode::Char('u'),
-            modifiers: KeyModifiers::CONTROL,
+            modifiers: Modifiers::CONTROL,
             ..
         } => {
             match greeter.mode {
@@ -49,9 +48,9 @@ pub async fn handle(
 
         // In debug mode only, ^X will exit the application.
         #[cfg(debug_assertions)]
-        KeyEvent {
+        Key {
             code: KeyCode::Char('x'),
-            modifiers: KeyModifiers::CONTROL,
+            modifiers: Modifiers::CONTROL,
             ..
         } => {
             use crate::{AuthStatus, Event};
@@ -64,7 +63,7 @@ pub async fn handle(
         // Depending on the active screen, pressing Escape will either return to the
         // previous mode (close a popup, for example), or cancel the `greetd`
         // session.
-        KeyEvent {
+        Key {
             code: KeyCode::Esc, ..
         } => match greeter.mode {
             Mode::Command => {
@@ -84,14 +83,14 @@ pub async fn handle(
         },
 
         // Simple cursor directions in text fields, kept within the text.
-        KeyEvent {
+        Key {
             code: KeyCode::Left,
             ..
         } => {
             let len = field(&greeter).map_or(0, |value| value.chars().count() as i16);
             greeter.cursor_offset = (greeter.cursor_offset - 1).max(-len);
         }
-        KeyEvent {
+        Key {
             code: KeyCode::Right,
             ..
         } => greeter.cursor_offset = (greeter.cursor_offset + 1).min(0),
@@ -99,7 +98,7 @@ pub async fn handle(
         // F2 will display the command entry prompt. If we are already in one of the
         // popup screens, we set the previous screen as being the current previous
         // screen.
-        KeyEvent {
+        Key {
             code: KeyCode::F(i),
             ..
         } if i == greeter.kb_command => {
@@ -122,7 +121,7 @@ pub async fn handle(
         // F3 will display the session selection menu. If we are already in one of
         // the popup screens, we set the previous screen as being the current
         // previous screen.
-        KeyEvent {
+        Key {
             code: KeyCode::F(i),
             ..
         } if i == greeter.kb_sessions => {
@@ -137,7 +136,7 @@ pub async fn handle(
         // F12 will display the user selection menu. If we are already in one of the
         // popup screens, we set the previous screen as being the current previous
         // screen.
-        KeyEvent {
+        Key {
             code: KeyCode::F(i),
             ..
         } if i == greeter.kb_power => {
@@ -150,7 +149,7 @@ pub async fn handle(
         }
 
         // Handle moving up in menus.
-        KeyEvent {
+        Key {
             code: KeyCode::Up, ..
         } => {
             if let Mode::Sessions = greeter.mode
@@ -167,7 +166,7 @@ pub async fn handle(
         }
 
         // Handle moving down in menus.
-        KeyEvent {
+        Key {
             code: KeyCode::Down,
             ..
         } => {
@@ -185,9 +184,9 @@ pub async fn handle(
         }
 
         // ^A should go to the start of the current prompt
-        KeyEvent {
+        Key {
             code: KeyCode::Char('a'),
-            modifiers: KeyModifiers::CONTROL,
+            modifiers: Modifiers::CONTROL,
             ..
         } => {
             let value = {
@@ -201,14 +200,14 @@ pub async fn handle(
         }
 
         // ^A should go to the end of the current prompt
-        KeyEvent {
+        Key {
             code: KeyCode::Char('e'),
-            modifiers: KeyModifiers::CONTROL,
+            modifiers: Modifiers::CONTROL,
             ..
         } => greeter.cursor_offset = 0,
 
         // Tab should validate the username entry (same as Enter).
-        KeyEvent {
+        Key {
             code: KeyCode::Tab, ..
         } => match greeter.mode {
             Mode::Username if !greeter.username.value.is_empty() => {
@@ -218,7 +217,7 @@ pub async fn handle(
         },
 
         // Enter validates the current entry, depending on the active mode.
-        KeyEvent {
+        Key {
             code: KeyCode::Enter,
             ..
         } => match greeter.mode {
@@ -278,23 +277,23 @@ pub async fn handle(
         },
 
         // Do not handle any other controls keybindings
-        KeyEvent {
-            modifiers: KeyModifiers::CONTROL,
+        Key {
+            modifiers: Modifiers::CONTROL,
             ..
         } => {}
 
         // Handle free-form entry of characters.
-        KeyEvent {
+        Key {
             code: KeyCode::Char(c),
             ..
         } => insert_key(&mut greeter, c).await,
 
         // Handle deletion of characters.
-        KeyEvent {
+        Key {
             code: KeyCode::Backspace,
             ..
         }
-        | KeyEvent {
+        | Key {
             code: KeyCode::Delete,
             ..
         } => delete_key(&mut greeter, input.code).await,

@@ -1,5 +1,3 @@
-mod align;
-
 use std::{
     error::Error,
     fmt::{self, Display},
@@ -25,12 +23,14 @@ use crate::{
     },
 };
 
-pub use align::GreetAlign;
-
+/// How a login ended.
 #[derive(Debug, Copy, Clone)]
 pub enum AuthStatus {
+    /// greetd started the session.
     Success,
+    /// Authentication failed.
     Failure,
+    /// The user cancelled.
     Cancel,
 }
 
@@ -42,115 +42,97 @@ impl Display for AuthStatus {
 
 impl Error for AuthStatus {}
 
-// A mode represents the large section of the software, usually screens to be
-// displayed, or the state of the application.
+/// What the greeter is showing and what keys do.
 #[derive(Debug, Copy, Clone, PartialEq, Default)]
 pub enum Mode {
+    /// Asking for the user name.
     #[default]
     Username,
+    /// Answering greetd's prompt (a password, a code).
     Password,
+    /// Waiting on an action.
     Action,
+    /// Editing the session command.
     Command,
+    /// Choosing a session.
     Sessions,
+    /// Choosing a power action.
     Power,
+    /// Waiting on greetd or a power command.
     Processing,
 }
 
-/// How password prompts are shown while the user types.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SecretDisplay {
-    /// Do not render the typed characters.
-    Hidden,
-    /// Show the password as entered.
-    Plain,
-    /// Replace each character with a single mask character.
-    Masked(char),
-}
-
-impl Default for SecretDisplay {
-    fn default() -> Self {
-        Self::Masked('*')
-    }
-}
-
-impl SecretDisplay {
-    pub fn shows_input(&self) -> bool {
-        !matches!(self, SecretDisplay::Hidden)
-    }
-}
-
+/// The greeter's state: the connection to greetd, the login under way, the menus and
+/// the settings that steer them. Keys change it ([`crate::keyboard::handle`]), as do
+/// greetd's answers ([`crate::ipc::Ipc::handle`]).
 pub struct Greeter {
+    /// Whether debug logging is on.
     pub debug: bool,
+    /// Where the log goes.
     pub logfile: String,
+    /// Keeps the log writer alive.
     pub logger: Option<WorkerGuard>,
 
-    pub width: u16,
-    pub window_padding: u16,
-    pub container_padding: u16,
-    pub prompt_padding: u16,
-    pub greet_align: GreetAlign,
-
+    /// greetd's socket.
     pub socket: String,
+    /// The connection to greetd.
     pub stream: Option<Arc<RwLock<UnixStream>>>,
+    /// Where events for the loop go.
     pub events: Option<Sender<Event>>,
 
-    // Current mode of the application, will define what actions are permitted.
+    /// What is shown.
     pub mode: Mode,
-    // Mode the application will return to when exiting the current mode.
+    /// What to go back to when a menu or the command editor closes.
     pub previous_mode: Mode,
-    // Offset the cursor should be at from its base position for the current mode.
+    /// The cursor's offset from the end of the field being edited (0 or less).
     pub cursor_offset: i16,
 
-    // Buffer to be used as a temporary editing zone for the various modes.
-    // Previous buffer is saved when a transient screen has to use the buffer, to
-    // be able to restore it when leaving the transient screen.
+    /// The answer being typed when the command editor opened.
     pub previous_buffer: Option<String>,
+    /// The answer or command being typed.
     pub buffer: String,
 
-    // Define the selected session and how to resolve it.
+    /// What session starts on login.
     pub session_source: SessionSource,
-    // List of session files found on disk.
+    /// Where session files are looked for.
     pub session_paths: Vec<(PathBuf, SessionType)>,
-    // Menu for session selection.
+    /// The sessions menu.
     pub sessions: Menu<Session>,
-    // Wrapper command to prepend to non-X11 sessions.
+    /// A command non-X11 sessions are started through.
     pub session_wrapper: Option<String>,
-    // Wrapper command to prepend to X11 sessions.
+    /// A command X11 sessions are started through.
     pub xsession_wrapper: Option<String>,
 
-    // Current username. Masked to display the full name if available.
+    /// The user name being typed.
     pub username: MaskedString,
-    // Prompt that should be displayed to ask for entry.
+    /// greetd's question, ending in a space.
     pub prompt: Option<String>,
 
-    // Whether the current edition prompt should be hidden.
+    /// Whether the answer is secret.
     pub asking_for_secret: bool,
-    // How should secrets be displayed?
-    pub secret_display: SecretDisplay,
 
-    // Display the current time
-    pub time: bool,
-    // Time format
-    pub time_format: Option<String>,
-    // Greeting message (MOTD) to use to welcome the user.
+    /// The greeting above the prompts.
     pub greeting: Option<String>,
-    // Transaction message to show to the user.
+    /// A message under the panel (greetd's error, a failed login).
     pub message: Option<String>,
 
-    // Menu for power options.
+    /// The power menu.
     pub powers: Menu<Power>,
-    // Whether to prefix the power commands with `setsid`.
+    /// Whether power commands run through `setsid`.
     pub power_setsid: bool,
 
+    /// The function key that opens the command editor.
     pub kb_command: u8,
+    /// The function key that opens the sessions menu.
     pub kb_sessions: u8,
+    /// The function key that opens the power menu.
     pub kb_power: u8,
 
-    // The software is waiting for a response from `greetd`.
+    /// Whether a request to greetd is under way: keys are ignored until it answers.
     pub working: bool,
-    // We are done working.
+    /// Whether authentication succeeded and greetd was asked to start the session.
     pub done: bool,
-    // Should we exit?
+    /// Set when the loop should end, with how.
     pub exit: Option<AuthStatus>,
 }
 
@@ -160,11 +142,6 @@ impl Default for Greeter {
             debug: false,
             logfile: String::new(),
             logger: None,
-            width: 80,
-            window_padding: 0,
-            container_padding: 2,
-            prompt_padding: 1,
-            greet_align: GreetAlign::default(),
             socket: String::new(),
             stream: None,
             events: None,
@@ -181,9 +158,6 @@ impl Default for Greeter {
             username: MaskedString::default(),
             prompt: None,
             asking_for_secret: false,
-            secret_display: SecretDisplay::default(),
-            time: false,
-            time_format: None,
             greeting: None,
             message: None,
             powers: Menu::default(),
@@ -221,7 +195,7 @@ impl Greeter {
         }
     }
 
-    // Reset the software to its initial state, on a new connection to greetd.
+    /// Reset the software to its initial state, on a new connection to greetd.
     pub async fn reset(&mut self, soft: bool) -> io::Result<()> {
         if soft {
             self.mode = Mode::Password;
@@ -239,7 +213,7 @@ impl Greeter {
         self.connect().await
     }
 
-    // Connect to `greetd`, keeping a stream we can safely write to.
+    /// Connect to `greetd`, keeping a stream we can safely write to.
     pub async fn connect(&mut self) -> io::Result<()> {
         let stream = UnixStream::connect(&self.socket).await.map_err(|err| {
             io::Error::new(
@@ -251,30 +225,16 @@ impl Greeter {
         Ok(())
     }
 
+    /// The connection to greetd, locked for writing.
+    ///
+    /// # Panics
+    ///
+    /// When not connected.
     pub async fn stream(&self) -> RwLockWriteGuard<'_, UnixStream> {
         self.stream.as_ref().unwrap().write().await
     }
 
-    pub fn width(&self) -> u16 {
-        self.width
-    }
-
-    pub fn window_padding(&self) -> u16 {
-        self.window_padding
-    }
-
-    pub fn container_padding(&self) -> u16 {
-        self.container_padding
-    }
-
-    pub fn prompt_padding(&self) -> u16 {
-        self.prompt_padding
-    }
-
-    pub fn greet_align(&self) -> GreetAlign {
-        self.greet_align
-    }
-
+    /// Shows `prompt`, with a space after it.
     pub fn set_prompt(&mut self, prompt: &str) {
         self.prompt = if prompt.ends_with(' ') {
             Some(prompt.into())
@@ -283,11 +243,12 @@ impl Greeter {
         };
     }
 
+    /// Shows no prompt.
     pub fn remove_prompt(&mut self) {
         self.prompt = None;
     }
 
-    // Computes the size of the prompt to help determine where input should start.
+    /// Computes the size of the prompt to help determine where input should start.
     pub fn prompt_width(&self) -> usize {
         match &self.prompt {
             None => 0,

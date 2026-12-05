@@ -23,9 +23,7 @@ async fn show_greet() {
         let mut runner = runner.clone();
 
         async move {
-            runner.wait_for_render().await;
-
-            assert!(runner.output().await.contains("Lorem ipsum dolor sit amet"));
+            runner.expect_on_screen("Lorem ipsum dolor sit amet").await;
         }
     });
 
@@ -53,11 +51,10 @@ async fn show_wrapped_greet() {
         let mut runner = runner.clone();
 
         async move {
-            runner.wait_for_render().await;
+            runner.expect_on_screen("┌ Authenticate into┐").await;
 
             let output = runner.output().await;
 
-            assert!(output.contains("┌ Authenticate into┐"));
             assert!(output.contains("│    Lorem ipsum   │"));
             assert!(output.contains("│  dolor sit amet  │"));
             assert!(output.contains("└──────────────────┘"));
@@ -93,8 +90,7 @@ greeting = "Configured greeting"
         let mut runner = runner.clone();
 
         async move {
-            runner.wait_for_render().await;
-            assert!(runner.output().await.contains("Configured greeting"));
+            runner.expect_on_screen("Configured greeting").await;
         }
     });
 

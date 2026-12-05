@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::key::{Key, KeyCode, Modifiers};
 use tokio::sync::RwLock;
 
 use crate::{
@@ -23,7 +23,7 @@ async fn ctrl_u() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Char('u'), KeyModifiers::CONTROL),
+        Key::with(KeyCode::Char('u'), Modifiers::CONTROL),
         Ipc::new(),
     )
     .await;
@@ -43,7 +43,7 @@ async fn ctrl_u() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Char('u'), KeyModifiers::CONTROL),
+        Key::with(KeyCode::Char('u'), Modifiers::CONTROL),
         Ipc::new(),
     )
     .await;
@@ -63,7 +63,7 @@ async fn ctrl_u() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Char('u'), KeyModifiers::CONTROL),
+        Key::with(KeyCode::Char('u'), Modifiers::CONTROL),
         Ipc::new(),
     )
     .await;
@@ -91,7 +91,7 @@ async fn escape() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Esc, KeyModifiers::empty()),
+        Key::with(KeyCode::Esc, Modifiers::NONE),
         Ipc::new(),
     )
     .await;
@@ -115,7 +115,7 @@ async fn escape() {
 
         let result = handle(
             greeter.clone(),
-            KeyEvent::new(KeyCode::Esc, KeyModifiers::empty()),
+            Key::with(KeyCode::Esc, Modifiers::NONE),
             Ipc::new(),
         )
         .await;
@@ -136,7 +136,7 @@ async fn left_right() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Left, KeyModifiers::empty()),
+        Key::with(KeyCode::Left, Modifiers::NONE),
         Ipc::new(),
     )
     .await;
@@ -150,13 +150,13 @@ async fn left_right() {
 
     let _ = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Right, KeyModifiers::empty()),
+        Key::with(KeyCode::Right, Modifiers::NONE),
         Ipc::new(),
     )
     .await;
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Right, KeyModifiers::empty()),
+        Key::with(KeyCode::Right, Modifiers::NONE),
         Ipc::new(),
     )
     .await;
@@ -183,7 +183,7 @@ async fn f2() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::F(2), KeyModifiers::empty()),
+        Key::with(KeyCode::F(2), Modifiers::NONE),
         Ipc::new(),
     )
     .await;
@@ -206,7 +206,7 @@ async fn f2() {
 
         let result = handle(
             greeter.clone(),
-            KeyEvent::new(KeyCode::F(2), KeyModifiers::empty()),
+            Key::with(KeyCode::F(2), Modifiers::NONE),
             Ipc::new(),
         )
         .await;
@@ -235,12 +235,7 @@ async fn f_menu() {
             greeter.buffer = "apognu".to_string();
         }
 
-        let result = handle(
-            greeter.clone(),
-            KeyEvent::new(key, KeyModifiers::empty()),
-            Ipc::new(),
-        )
-        .await;
+        let result = handle(greeter.clone(), Key::with(key, Modifiers::NONE), Ipc::new()).await;
 
         {
             let status = greeter.read().await;
@@ -259,7 +254,7 @@ async fn f_menu() {
 
             let result = handle(
                 greeter.clone(),
-                KeyEvent::new(KeyCode::F(2), KeyModifiers::empty()),
+                Key::with(KeyCode::F(2), Modifiers::NONE),
                 Ipc::new(),
             )
             .await;
@@ -292,12 +287,7 @@ async fn f_menu_rebinded() {
             greeter.buffer = "apognu".to_string();
         }
 
-        let result = handle(
-            greeter.clone(),
-            KeyEvent::new(key, KeyModifiers::empty()),
-            Ipc::new(),
-        )
-        .await;
+        let result = handle(greeter.clone(), Key::with(key, Modifiers::NONE), Ipc::new()).await;
 
         {
             let status = greeter.read().await;
@@ -316,7 +306,7 @@ async fn f_menu_rebinded() {
 
             let result = handle(
                 greeter.clone(),
-                KeyEvent::new(KeyCode::F(3), KeyModifiers::empty()),
+                Key::with(KeyCode::F(3), Modifiers::NONE),
                 Ipc::new(),
             )
             .await;
@@ -344,7 +334,7 @@ async fn ctrl_a_e() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Char('a'), KeyModifiers::CONTROL),
+        Key::with(KeyCode::Char('a'), Modifiers::CONTROL),
         Ipc::new(),
     )
     .await;
@@ -358,7 +348,7 @@ async fn ctrl_a_e() {
 
     let result = handle(
         greeter.clone(),
-        KeyEvent::new(KeyCode::Char('e'), KeyModifiers::CONTROL),
+        Key::with(KeyCode::Char('e'), Modifiers::CONTROL),
         Ipc::new(),
     )
     .await;
@@ -374,7 +364,7 @@ async fn ctrl_a_e() {
 async fn press(greeter: &Arc<RwLock<Greeter>>, ipc: &Ipc, code: KeyCode) {
     handle(
         greeter.clone(),
-        KeyEvent::new(code, KeyModifiers::empty()),
+        Key::with(code, Modifiers::NONE),
         ipc.clone(),
     )
     .await

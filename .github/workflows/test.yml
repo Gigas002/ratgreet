@@ -43,6 +43,20 @@ jobs:
       - name: Generate coverage report (libratgreet)
         run: cargo llvm-cov -p libratgreet --lcov --output-path lcov-ratgreet.info
 
+      - name: Generate coverage report (ratgreet-tui-ui)
+        run: cargo llvm-cov -p ratgreet-tui-ui --lcov --output-path lcov-ratgreet-tui-ui.info
+
+      - name: Upload ratgreet-tui-ui coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: ./lcov-ratgreet-tui-ui.info
+          flags: ratgreet-tui-ui
+          name: ratgreet-tui-ui
+          fail_ci_if_error: false
+          verbose: true
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
       - name: Upload ratgreet coverage to Codecov
         uses: codecov/codecov-action@v7
         with:

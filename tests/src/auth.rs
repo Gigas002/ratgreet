@@ -45,9 +45,7 @@ async fn authentication_bad_password() {
                 runner.send_text("apognu").await;
                 runner.wait_until_buffer_contains("Password:").await;
                 runner.send_text("password2").await;
-                runner.wait_for_render().await;
-
-                assert!(runner.output().await.contains("Authentication failed"));
+                runner.expect_on_screen("Authentication failed").await;
             }
         }
     });

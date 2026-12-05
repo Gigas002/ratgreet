@@ -12,18 +12,15 @@ path = "src/lib.rs"
 name = "ratgreet"
 path = "src/main.rs"
 
-[features]
-test-harness = ["libratgreet/test-harness"]
-
 [dependencies]
 libratgreet = { path = "../libratgreet" }
+ratgreet-tui-ui = { path = "../ratgreet-tui-ui" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_ignored = "0.1"
 thiserror = "2"
 toml = "1.1"
 jiff.workspace = true
-greetd_ipc.workspace = true
 tokio.workspace = true
 ratatui.workspace = true
 rustix = { workspace = true, features = ["fs"] }
@@ -33,3 +30,6 @@ tracing.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[lints]
+workspace = true

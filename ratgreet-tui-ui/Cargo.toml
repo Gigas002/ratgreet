@@ -1,0 +1,13 @@
+[package]
+name = "ratgreet-tui-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ratgreet's terminal design system: tokens, atoms, molecules; no greeter logic"
+publish = false
+
+[dependencies]
+ratatui.workspace = true
+
+[lints]
+workspace = true
