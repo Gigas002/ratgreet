@@ -139,3 +139,15 @@ tests/tty-vm/vmctl.py start
 tests/tty-vm/vmctl.py keys alice "<ret>"; tests/tty-vm/vmctl.py keys secret "<ret>"
 tests/tty-vm/vmctl.py sh "cat /tmp/session.log"; tests/tty-vm/vmctl.py stop
 ```
+
+## 9. Audit pass after the architecture refactor (2026-12-07)
+
+Covers what the refactor wrote or moved (ratgreet-tui-ui, the screens) and what it noted for
+the audit. Gates green at the three feature levels (144 tests each); `scripts/stress.sh 20`:
+20 × 5 binaries, 0 failures; coverage 81.60 % of lines. Never run against the real greetd.
+
+| Finding | Severity | Status |
+| ------- | -------- | ------ |
+| Ctrl+X with no login under way doesn't exit the release binary. It is a debug-build key (`#[cfg(debug_assertions)]` in `libratgreet::keyboard`, kept from tuigreet): a greeter must not be quit from its keyboard. | — | Accepted (by design) |
+| The two `unwrap`s on greetd's stream are documented invariants: it connects at start-up, before the IPC loop runs. | — | OK |
+| CI's deny workflow checked licenses only; the gates check everything. | low | Fixed (16fe9eb) |
