@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- The crates moved into `crates/`, each in the folder of its name.
+- **Breaking**: `libratgreet` is now `ratgreet-core` (Rust path
+  `ratgreet_core`); depend on `ratgreet-core` instead.
+
 ## 0.2.0 - 2026-12-08
 
 ### Changed
