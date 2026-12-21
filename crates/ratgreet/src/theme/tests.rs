@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::*;
 
-const EXAMPLE_THEME: &str = include_str!("../../../examples/theme.toml");
+const EXAMPLE_THEME: &str = include_str!("../../../../examples/theme.toml");
 
 #[test]
 fn parse_example_theme() {
@@ -63,7 +63,7 @@ greeting = "hi"
 
 #[test]
 fn example_theme_file_on_disk() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/theme.toml");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/theme.toml");
     let theme = load(&path).unwrap();
     theme.to_palette().unwrap();
 }

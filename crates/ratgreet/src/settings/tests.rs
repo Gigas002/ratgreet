@@ -4,8 +4,8 @@ use super::*;
 use crate::config::LogLevel;
 use crate::theme::GreetAlign;
 
-const EXAMPLE_CONFIG: &str = include_str!("../../../examples/config.toml");
-const EXAMPLE_THEME: &str = include_str!("../../../examples/theme.toml");
+const EXAMPLE_CONFIG: &str = include_str!("../../../../examples/config.toml");
+const EXAMPLE_THEME: &str = include_str!("../../../../examples/theme.toml");
 
 /// Overrides that keep the host's `/etc/ratgreet` and `~/.config/ratgreet`
 /// files out of a test: both paths point at files that don't exist.

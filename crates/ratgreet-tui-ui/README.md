@@ -4,7 +4,7 @@ ratgreet's terminal design system, on ratatui: the colors and the pieces the gre
 drawn with, from plain values. It knows nothing of greetd, logins or the theme file.
 
 May depend on: no workspace crate; restricted libraries: `ratatui`
-([docs/CRATES.md](../docs/CRATES.md)).
+([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
 | ------ | ---- |

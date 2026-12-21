@@ -6,7 +6,7 @@ on disk, the power menu, and the machine's details (host name, `/etc/issue`, cap
 frontend turns its input into `Key`s and draws the `Greeter`.
 
 May depend on: no workspace crate; restricted libraries: `greetd_ipc`
-([docs/CRATES.md](../docs/CRATES.md)).
+([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
 | ------ | ---- |

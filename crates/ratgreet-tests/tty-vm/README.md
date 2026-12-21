@@ -14,13 +14,13 @@ copied in).
 
 ```sh
 cargo build --release -p ratgreet
-tests/tty-vm/build.sh target/release/ratgreet            # [config.toml], THEME=theme.toml
-tests/tty-vm/vmctl.py start                              # [kernel args, e.g. vga=0x318]
-tests/tty-vm/vmctl.py keys alice "<ret>"                 # text, or <f2> <esc> <ctrl-u> <caps_lock> ...
-tests/tty-vm/vmctl.py keys secret "<ret>"
-tests/tty-vm/vmctl.py shot login                         # target/tty-vm/login.png
-tests/tty-vm/vmctl.py sh "cat /tmp/session.log /var/log/ratgreet/ratgreet.log"
-tests/tty-vm/vmctl.py stop
+crates/ratgreet-tests/tty-vm/build.sh target/release/ratgreet  # [config.toml], THEME=theme.toml
+crates/ratgreet-tests/tty-vm/vmctl.py start                    # [kernel args, e.g. vga=0x318]
+crates/ratgreet-tests/tty-vm/vmctl.py keys alice "<ret>"       # text, or <f2> <esc> <ctrl-u> <caps_lock> ...
+crates/ratgreet-tests/tty-vm/vmctl.py keys secret "<ret>"
+crates/ratgreet-tests/tty-vm/vmctl.py shot login               # target/tty-vm/login.png
+crates/ratgreet-tests/tty-vm/vmctl.py sh "cat /tmp/session.log /var/log/ratgreet/ratgreet.log"
+crates/ratgreet-tests/tty-vm/vmctl.py stop
 ```
 
 In the VM: user `alice`, password `secret`; PAM first sends an info message;

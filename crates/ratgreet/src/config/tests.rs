@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 
-const EXAMPLE_CONFIG: &str = include_str!("../../../examples/config.toml");
+const EXAMPLE_CONFIG: &str = include_str!("../../../../examples/config.toml");
 
 #[test]
 fn parse_example_config() {
@@ -102,7 +102,7 @@ fn load_layered_empty_file_uses_defaults() {
 
 #[test]
 fn example_config_file_on_disk() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/config.toml");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/config.toml");
     let cfg = load(&path).unwrap();
     assert_eq!(cfg.secrets.display, SecretDisplayMode::default());
 }
