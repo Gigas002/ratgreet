@@ -6,7 +6,7 @@ the loop. The
 login itself is `ratgreet-core`'s.
 
 May depend on: `ratgreet-core`, `ratgreet-tui-ui`; restricted libraries: `clap`, `ratatui`,
-`toml`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`toml`, `tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

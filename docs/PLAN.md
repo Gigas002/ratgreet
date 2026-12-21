@@ -47,7 +47,7 @@ goes with the feature.
 | ratgreet | `app/` | Terminal setup and restore, connecting to greetd, the threads, the screen run in the loop |
 | ratgreet | `cli/`, `config/`, `theme/`, `settings/`, `logger/` | As today; `theme/` builds a `Palette` |
 
-**Crate rules**: [CRATES.md](CRATES.md) as agreed; no change.
+**Crate rules**: [CRATES.md](../crates/README.md) as agreed; no change.
 
 **Screens**: one, the greeter, in the modes it has today (username, password, command,
 sessions, power, processing).
