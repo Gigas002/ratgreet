@@ -1,5 +1,5 @@
-use libratgreet::{Mode, event::Event, greeter::AuthStatus};
 use ratatui::{Terminal, backend::TestBackend};
+use ratgreet_core::{Mode, event::Event, greeter::AuthStatus};
 use ratgreet_tui_ui::tokens::palette::Palette;
 use tokio::sync::mpsc;
 

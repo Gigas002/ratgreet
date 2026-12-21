@@ -184,3 +184,11 @@ Claude Code needs, and Claude Code's editing tools refuse to write through it).
 template; they were at the repository root. **Why**: the user asked for it: the root keeps
 the workspace, docs and scripts apart from the crates, and the layout matches the
 template's other projects. **Alternatives**: the crates at the root (the old layout).
+
+## 2026-12-21 `libratgreet` is `ratgreet-core`
+
+**Decision**: the domain crate is `ratgreet-core` (folder `crates/ratgreet-core`, Rust
+path `ratgreet_core`), the template's name for it, instead of `libratgreet`. **Why**: the
+user chose the template's names for this project. `libratgreet` was never on crates.io, so
+nothing is left behind. **Alternatives**: keep `libratgreet` (no rename for dependents,
+but unlike the template).

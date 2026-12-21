@@ -3,9 +3,9 @@
 The ratgreet binary: the command line, the config and theme files and the settings resolved
 from them, logging, the terminal (setting it up, reading keys), the greeter screen, and
 the loop. The
-login itself is `libratgreet`'s.
+login itself is `ratgreet-core`'s.
 
-May depend on: `libratgreet`, `ratgreet-tui-ui`; restricted libraries: `clap`, `ratatui`,
+May depend on: `ratgreet-core`, `ratgreet-tui-ui`; restricted libraries: `clap`, `ratatui`,
 `toml`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |

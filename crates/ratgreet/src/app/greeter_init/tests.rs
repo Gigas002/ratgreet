@@ -1,4 +1,4 @@
-use libratgreet::power::PowerOption;
+use ratgreet_core::power::PowerOption;
 use tokio::sync::mpsc;
 
 use super::*;

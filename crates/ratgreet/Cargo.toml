@@ -13,7 +13,7 @@ name = "ratgreet"
 path = "src/main.rs"
 
 [dependencies]
-libratgreet = { path = "../libratgreet" }
+ratgreet-core = { path = "../ratgreet-core" }
 ratgreet-tui-ui = { path = "../ratgreet-tui-ui" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }

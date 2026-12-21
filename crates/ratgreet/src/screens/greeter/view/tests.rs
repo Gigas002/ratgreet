@@ -1,5 +1,5 @@
-use libratgreet::Mode;
 use ratatui::{Terminal, backend::TestBackend};
+use ratgreet_core::Mode;
 use ratgreet_tui_ui::tokens::palette::Palette;
 
 use super::*;

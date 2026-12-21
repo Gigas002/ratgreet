@@ -5,7 +5,7 @@ edition.workspace = true
 publish = false
 
 [dev-dependencies]
-libratgreet = { path = "../libratgreet" }
+ratgreet-core = { path = "../ratgreet-core" }
 ratgreet = { path = "../ratgreet" }
 greetd-stub = "0.3"
 tempfile.workspace = true

@@ -1,4 +1,4 @@
-use libratgreet::Mode;
+use ratgreet_core::Mode;
 
 use super::*;
 use crate::testing::{greeter, now};

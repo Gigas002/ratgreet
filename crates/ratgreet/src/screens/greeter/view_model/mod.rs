@@ -1,12 +1,12 @@
-//! What the greeter screen shows, built from libratgreet's `Greeter` and the screen's
+//! What the greeter screen shows, built from ratgreet-core's `Greeter` and the screen's
 //! [`Options`]: plain data, no drawing. The time comes in as a value, and so does whether
 //! caps lock is on, so building it reads neither the clock nor the console.
 
 use std::borrow::Cow;
 
 use jiff::ZonedDateTime;
-use libratgreet::{Greeter, Mode, model::menu::MenuItem, model::sessions::SessionSource};
 use ratatui::layout::Alignment;
+use ratgreet_core::{Greeter, Mode, model::menu::MenuItem, model::sessions::SessionSource};
 
 use super::{Options, SecretDisplay};
 use crate::strings;
@@ -252,7 +252,7 @@ fn panel(greeter: &Greeter, options: &Options, hostname: &str) -> PanelVm {
     }
 }
 
-fn menu<T: MenuItem>(menu: &libratgreet::model::menu::Menu<T>) -> MenuVm {
+fn menu<T: MenuItem>(menu: &ratgreet_core::model::menu::Menu<T>) -> MenuVm {
     MenuVm {
         title: menu.title.clone(),
         entries: menu

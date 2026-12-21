@@ -1,4 +1,4 @@
-use libratgreet::{
+use ratgreet_core::{
     clock::SystemClock,
     event::Event,
     greeter::Greeter,

@@ -21,13 +21,13 @@ flowchart TD
         ratgreet_tui_ui[ratgreet-tui-ui]
     end
     subgraph l2 [Domain and use cases]
-        libratgreet[libratgreet]
+        ratgreet_core[ratgreet-core]
     end
     subgraph l3 [Tests]
         ratgreet_tests[ratgreet-tests]
     end
 
-    ratgreet --> libratgreet
+    ratgreet --> ratgreet_core
     ratgreet --> ratgreet_tui_ui
 ```
 
@@ -36,10 +36,10 @@ flowchart TD
 <!-- crates:begin -->
 | Crate | Depends on | Tests also use | Restricted dependencies |
 | ----- | ---------- | -------------- | ----------------------- |
-| `libratgreet` |  |  | `greetd_ipc` |
+| `ratgreet-core` |  |  | `greetd_ipc` |
 | `ratgreet-tui-ui` |  |  | `ratatui` |
-| `ratgreet` | `libratgreet`, `ratgreet-tui-ui` |  | `clap`, `ratatui`, `toml`, `tracing-subscriber` |
-| `ratgreet-tests` |  | `libratgreet`, `ratatui`, `ratgreet` |  |
+| `ratgreet` | `ratgreet-core`, `ratgreet-tui-ui` |  | `clap`, `ratatui`, `toml`, `tracing-subscriber` |
+| `ratgreet-tests` |  | `ratgreet-core`, `ratatui`, `ratgreet` |  |
 <!-- crates:end -->
 
 - **Depends on**: the workspace crates a crate may use; **Tests also use**: the workspace
@@ -59,7 +59,7 @@ flowchart TD
 
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
-| `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless | the terminal, ratatui |
+| `ratgreet-core` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless | the terminal, ratatui |
 | `ratgreet-tui-ui` | Design system | The terminal's look: `tokens/` (colors, the palette of roles), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets, the theme file | greetd code |
 | `ratgreet-tests` | Tests | Shared test fixtures and the end-to-end tests (`crates/ratgreet-tests/`) | production code |

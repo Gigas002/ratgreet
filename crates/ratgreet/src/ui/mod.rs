@@ -6,7 +6,8 @@
 
 use std::{error::Error, io, sync::Arc};
 
-use libratgreet::{
+use ratatui::{Terminal, backend::Backend};
+use ratgreet_core::{
     clock::Clock,
     event::Event,
     greeter::{AuthStatus, Greeter},
@@ -15,7 +16,6 @@ use libratgreet::{
     keyboard,
     power::PowerPostAction,
 };
-use ratatui::{Terminal, backend::Backend};
 use ratgreet_tui_ui::tokens::palette::Palette;
 use tokio::sync::{RwLock, mpsc::Receiver};
 
@@ -148,7 +148,7 @@ where
 
             Some(Event::PowerCommand(command)) => {
                 if let PowerPostAction::ClearScreen =
-                    libratgreet::power::run(&greeter, command).await
+                    ratgreet_core::power::run(&greeter, command).await
                 {
                     console.leave_alternate_screen()?;
                     terminal.set_cursor_position((1, 1))?;

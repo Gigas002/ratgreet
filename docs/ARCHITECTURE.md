@@ -10,7 +10,7 @@ onto this repository.
 
 | Crate | Layer | Owns |
 | ----- | ----- | ---- |
-| `libratgreet` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless |
+| `ratgreet-core` | Domain and use cases | The greeter: the greetd session, users and sessions, system info, what keys do, power actions, the `Clock` port; headless |
 | `ratgreet-tui-ui` | Design system | The terminal's look: `tokens/` (colors, the palette of roles), `atoms/`, `molecules/`, from plain values |
 | `ratgreet` | Frontend | The binary: cli, config, settings, logger, the loop, screens (state, view model, view) and widgets, the theme file |
 | `ratgreet-tests` | Tests | Shared test fixtures and the end-to-end tests (`crates/ratgreet-tests/`) |

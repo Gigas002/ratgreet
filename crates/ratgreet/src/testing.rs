@@ -2,7 +2,7 @@
 //! was asked, a clock at a fixed time, and a greeter in each mode.
 
 use jiff::ZonedDateTime;
-use libratgreet::{
+use ratgreet_core::{
     Greeter, Mode,
     clock::ManualClock,
     model::{menu::Menu, power_item::Power, sessions::Session},

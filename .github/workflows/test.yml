@@ -40,8 +40,8 @@ jobs:
       - name: Run tests
         run: cargo test --workspace --verbose
 
-      - name: Generate coverage report (libratgreet)
-        run: cargo llvm-cov -p libratgreet --lcov --output-path lcov-ratgreet.info
+      - name: Generate coverage report (ratgreet-core)
+        run: cargo llvm-cov -p ratgreet-core --lcov --output-path lcov-ratgreet.info
 
       - name: Generate coverage report (ratgreet-tui-ui)
         run: cargo llvm-cov -p ratgreet-tui-ui --lcov --output-path lcov-ratgreet-tui-ui.info

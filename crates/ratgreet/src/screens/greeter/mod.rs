@@ -1,4 +1,4 @@
-//! The greeter screen. Its state is libratgreet's `Greeter` (the login under way, the
+//! The greeter screen. Its state is ratgreet-core's `Greeter` (the login under way, the
 //! menus), which keys and greetd change; this module holds what the screen adds: the
 //! [`Options`] of the look, resolved from the theme and config. [`view_model`] turns both
 //! into what is drawn, and [`view`] draws it.

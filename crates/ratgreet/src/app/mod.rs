@@ -4,12 +4,12 @@
 
 use std::io;
 
-use libratgreet::info::capslock_status_of;
 use ratatui::crossterm::{
     execute,
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use ratatui::{Terminal, backend::CrosstermBackend};
+use ratgreet_core::info::capslock_status_of;
 
 use crate::ui::Console;
 

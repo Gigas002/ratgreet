@@ -1,7 +1,7 @@
 use libgreetd_stub::SessionOptions;
-use libratgreet::key::{KeyCode, Modifiers};
+use ratgreet_core::key::{KeyCode, Modifiers};
 
-use libratgreet::{
+use ratgreet_core::{
     model::{menu::Menu, power_item::Power, sessions::Session},
     power::PowerOption,
 };

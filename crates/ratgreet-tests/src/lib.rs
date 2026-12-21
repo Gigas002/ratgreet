@@ -1,4 +1,4 @@
-//! Greetd-stub integration tests for ratgreet (depends on `libratgreet` only).
+//! Greetd-stub integration tests for ratgreet (depends on `ratgreet-core` only).
 
 #[cfg(test)]
 mod auth;

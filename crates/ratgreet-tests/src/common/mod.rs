@@ -9,8 +9,8 @@ use std::{
 };
 
 use libgreetd_stub::SessionOptions;
-use libratgreet::key::{Key, KeyCode, Modifiers};
 use ratatui::buffer::Buffer;
+use ratgreet_core::key::{Key, KeyCode, Modifiers};
 use tempfile::NamedTempFile;
 use tokio::{
     sync::{
@@ -20,15 +20,15 @@ use tokio::{
     task::{JoinError, JoinHandle},
 };
 
-use libratgreet::{
-    clock::SystemClock, event::Event, greeter::Greeter, model::sessions::SessionSource,
-};
 use ratatui::Terminal;
 use ratgreet::{
     app::init_greeter,
     screens::greeter::Options,
     settings::{CliOverrides, Settings},
     ui::{self, Console, Ports},
+};
+use ratgreet_core::{
+    clock::SystemClock, event::Event, greeter::Greeter, model::sessions::SessionSource,
 };
 
 /// A console with caps lock off whose modes change nothing.

@@ -1,5 +1,5 @@
 use libgreetd_stub::SessionOptions;
-use libratgreet::key::{KeyCode, Modifiers};
+use ratgreet_core::key::{KeyCode, Modifiers};
 
 use super::common::IntegrationRunner;
 

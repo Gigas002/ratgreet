@@ -1,14 +1,14 @@
 //! The terminal's input: [`spawn_reader`] reads keys from the terminal on a thread of its
-//! own, turns them into libratgreet's [`Key`]s with [`to_key`], and sends them, with a
+//! own, turns them into ratgreet-core's [`Key`]s with [`to_key`], and sends them, with a
 //! redraw every half second, to the loop.
 
 use std::time::Duration;
 
-use libratgreet::{
+use ratatui::crossterm::event::{KeyCode as TermKeyCode, KeyEvent, KeyModifiers};
+use ratgreet_core::{
     event::Event,
     key::{Key, KeyCode, Modifiers},
 };
-use ratatui::crossterm::event::{KeyCode as TermKeyCode, KeyEvent, KeyModifiers};
 use tokio::sync::mpsc::Sender;
 
 #[cfg(test)]

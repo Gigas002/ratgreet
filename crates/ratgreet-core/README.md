@@ -1,4 +1,4 @@
-# libratgreet
+# ratgreet-core
 
 The greeter without a screen: the conversation with greetd, the login under way (the
 user name, greetd's prompts and the answers typed), what each key does, the sessions found

@@ -4,7 +4,6 @@
 use std::{io, process};
 
 use clap::Parser;
-use libratgreet::{clock::SystemClock, greeter::AuthStatus};
 use ratatui::{Terminal, backend::CrosstermBackend};
 use ratgreet::{
     app::{self, TerminalConsole},
@@ -13,6 +12,7 @@ use ratgreet::{
     settings,
     ui::{self, Ports, input},
 };
+use ratgreet_core::{clock::SystemClock, greeter::AuthStatus};
 use tokio::sync::mpsc;
 
 #[tokio::main]

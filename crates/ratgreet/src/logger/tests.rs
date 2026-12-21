@@ -6,22 +6,22 @@ use crate::config::LogLevel;
 #[test]
 fn library_events_are_logged() {
     let info = targets(LogLevel::Info);
-    assert!(info.would_enable("libratgreet::ipc", &Level::INFO));
+    assert!(info.would_enable("ratgreet_core::ipc", &Level::INFO));
     assert!(info.would_enable("ratgreet::app", &Level::INFO));
 }
 
 #[test]
 fn the_configured_level_applies() {
     let warn = targets(LogLevel::Warn);
-    assert!(!warn.would_enable("libratgreet::ipc", &Level::INFO));
-    assert!(warn.would_enable("libratgreet::ipc", &Level::WARN));
+    assert!(!warn.would_enable("ratgreet_core::ipc", &Level::INFO));
+    assert!(warn.would_enable("ratgreet_core::ipc", &Level::WARN));
     assert!(targets(LogLevel::Trace).would_enable("ratgreet::ui", &Level::TRACE));
 }
 
 #[test]
 fn nothing_is_written_without_debug() {
     let dir = tempfile::tempdir().unwrap();
-    let mut greeter = libratgreet::Greeter::default();
+    let mut greeter = ratgreet_core::Greeter::default();
     greeter.logfile = dir.path().join("ratgreet.log").display().to_string();
     assert!(super::init(&greeter, LogLevel::Info).is_none());
     assert!(!dir.path().join("ratgreet.log").exists());
@@ -32,12 +32,12 @@ fn nothing_is_written_without_debug() {
 fn debug_writes_both_crates_events_to_the_file() {
     let dir = tempfile::tempdir().unwrap();
     let log = dir.path().join("ratgreet.log");
-    let mut greeter = libratgreet::Greeter::default();
+    let mut greeter = ratgreet_core::Greeter::default();
     greeter.debug = true;
     greeter.logfile = log.display().to_string();
 
     let guard = super::init(&greeter, LogLevel::Info).expect("a log file");
-    tracing::info!(target: "libratgreet::ipc", "from the library");
+    tracing::info!(target: "ratgreet_core::ipc", "from the library");
     tracing::info!("from the greeter");
     tracing::debug!("below the level");
     drop(guard);
@@ -59,7 +59,7 @@ fn a_symlinked_log_file_is_refused() {
     std::fs::write(&target, "").unwrap();
     let link = dir.path().join("ratgreet.log");
     std::os::unix::fs::symlink(&target, &link).unwrap();
-    let mut greeter = libratgreet::Greeter::default();
+    let mut greeter = ratgreet_core::Greeter::default();
     greeter.debug = true;
     greeter.logfile = link.display().to_string();
     assert!(super::init(&greeter, LogLevel::Info).is_none());
