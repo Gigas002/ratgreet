@@ -8,7 +8,8 @@ license.workspace = true
 jiff.workspace = true
 greetd_ipc.workspace = true
 rustix.workspace = true
-rust-ini = "0.21"
+# No `gettext` feature: it links the system libintl, and only Name/Comment are read.
+freedesktop-desktop-entry = { version = "0.8", default-features = false }
 tokio = { workspace = true, features = [
   "net",
   "sync",

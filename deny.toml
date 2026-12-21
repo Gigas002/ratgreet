@@ -10,6 +10,8 @@ allow = [
     "GPL-3.0-or-later",
     "Zlib",
     "CC0-1.0",
+    # freedesktop-desktop-entry (docs/DECISIONS.md, 2026-12-22).
+    "MPL-2.0",
 ]
 confidence-threshold = 0.8
 private = { ignore = true }

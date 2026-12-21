@@ -9,7 +9,7 @@ use std::{
 };
 
 use crate::clock::Clock;
-use ini::Ini;
+use freedesktop_desktop_entry::{DesktopEntry, get_languages_from_env};
 use rustix::system::uname;
 
 use crate::{
@@ -208,19 +208,20 @@ fn load_desktop_file<P>(
 where
     P: AsRef<Path>,
 {
-    let desktop = Ini::load_from_file(path.as_ref())?;
-    let section = desktop
-        .section(Some("Desktop Entry"))
-        .ok_or("no Desktop Entry section in desktop file")?;
+    let locales = get_languages_from_env();
+    let desktop = DesktopEntry::from_path(path.as_ref(), Some(&locales))?;
+    if desktop.groups.desktop_entry().is_none() {
+        return Err("no Desktop Entry section in desktop file".into());
+    }
 
-    if let Some("true") = section.get("Hidden") {
+    if desktop.hidden() {
         tracing::info!(
             "ignoring session in '{}': Hidden=true",
             path.as_ref().display()
         );
         return Ok(None);
     }
-    if let Some("true") = section.get("NoDisplay") {
+    if desktop.no_display() {
         tracing::info!(
             "ignoring session in '{}': NoDisplay=true",
             path.as_ref().display()
@@ -232,13 +233,11 @@ where
         .as_ref()
         .file_stem()
         .map(|slug| slug.to_string_lossy().to_string());
-    let name = section
-        .get("Name")
+    let name = desktop
+        .name(&locales)
         .ok_or("no Name property in desktop file")?;
-    let exec = section
-        .get("Exec")
-        .ok_or("no Exec property in desktop file")?;
-    let xdg_desktop_names = section.get("DesktopNames").map(str::to_string);
+    let exec = desktop.exec().ok_or("no Exec property in desktop file")?;
+    let xdg_desktop_names = desktop.desktop_entry("DesktopNames").map(str::to_string);
 
     tracing::info!("got session '{}' in '{}'", name, path.as_ref().display());
 
