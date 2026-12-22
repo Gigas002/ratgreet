@@ -220,7 +220,6 @@ the system libintl for `X-Ubuntu-Gettext-Domain` names, which session files don'
 **Cost**: MPL-2.0, allowed in `deny.toml` for it; file-level copyleft, compatible with
 ratgreet's GPL-3.0-or-later.
 
-
 ## 2026-12-22 Requirements name the major only
 
 **Decision** (the user): dependency requirements in the `Cargo.toml` files name the major
