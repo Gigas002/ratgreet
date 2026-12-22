@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Session files are read with `freedesktop-desktop-entry` instead of `rust-ini`; a
+  session's name follows the locale (`Name[de]=` and the like) when the file has one.
 - The crates moved into `crates/`, each in the folder of its name.
 - **Breaking**: `libratgreet` is now `ratgreet-core` (Rust path
   `ratgreet_core`); depend on `ratgreet-core` instead.

@@ -208,3 +208,15 @@ moved from `docs/CRATES.md` to `crates/README.md`, where the template keeps them
 rules are what that README says, so one file holds them. **Alternatives**: keep
 `docs/CRATES.md` and add a short `crates/README.md` pointing to it (two files to keep in
 step).
+
+## 2026-12-22 `freedesktop-desktop-entry` for session files
+
+**Decision** (the user): session `.desktop` files are read with `freedesktop-desktop-entry`
+(without its `gettext` feature) instead of `rust-ini`. **Why**: it implements the Desktop
+Entry spec (escapes, localized keys, `Hidden`/`NoDisplay` as booleans) rather than generic
+INI, so `Name` follows the greeter's locale (`LANG`, `LC_ALL` ...). **Alternatives**:
+`rust-ini` (generic INI: no localized keys, spec escapes left to us); `gettext` on (links
+the system libintl for `X-Ubuntu-Gettext-Domain` names, which session files don't use).
+**Cost**: MPL-2.0, allowed in `deny.toml` for it; file-level copyleft, compatible with
+ratgreet's GPL-3.0-or-later.
+
