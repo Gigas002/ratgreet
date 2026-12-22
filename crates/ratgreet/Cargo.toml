@@ -19,7 +19,7 @@ clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_ignored = "0.1"
 thiserror = "2"
-toml = "1.1"
+toml = "1"
 jiff.workspace = true
 tokio.workspace = true
 ratatui.workspace = true
